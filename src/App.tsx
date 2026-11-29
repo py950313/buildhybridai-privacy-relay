@@ -312,37 +312,33 @@ export default function App() {
         online={online} onClear={clearAll} uiLang={uiLang} setUiLang={setUiLang}
       />
       <main id="main">
+        <div className="wrap">
         {turns.length === 0 && phase !== 'confirm' && (
-          <section className="hero">
-            <div className="hero-in">
-              <div className="hero-text">
-                <h1>{t('Use cloud AI without handing over the private parts.')}</h1>
-                <p className="lead">{t('Use AI on private text. Short tasks run on this device; everything else is masked here first and restored here after.')}</p>
-                <ol className="steps" aria-label={t('How it works')}>
-                  <li>{t('Answered on this device when it can be')}</li>
-                  <li>{t('Private details masked before the cloud')}</li>
-                  <li>{t('Reply restored on this device')}</li>
-                </ol>
+          <section className="intro">
+            <h1>{t('Use cloud AI without handing over the private parts.')}</h1>
+            <p className="lead">{t('Use AI on private text. Short tasks run on this device; everything else is masked here first and restored here after.')}</p>
+            <ol className="steps" aria-label={t('How it works')}>
+              <li>{t('Answered on this device when it can be')}</li>
+              <li>{t('Private details masked before the cloud')}</li>
+              <li>{t('Reply restored on this device')}</li>
+            </ol>
+            {/* Decorative example with made-up details; the list above says the same in words. */}
+            <div className="example" aria-hidden="true">
+              <div>
+                <span>{t('You')}</span>
+                <p>Ask <mark>Sarah Lin</mark> to call <mark>0912-345-678</mark> about the offer.</p>
               </div>
-              {/* Decorative example with made-up details; the same idea is spelled out in the list. */}
-              <div className="demo" aria-hidden="true">
-                <div className="demo-row">
-                  <span className="demo-label">{t('You')}</span>
-                  <p>Ask <b className="d-person">Sarah Lin</b> to call <b className="d-phone">0912-345-678</b> about the offer.</p>
-                </div>
-                <div className="demo-row demo-cloud">
-                  <span className="demo-label">{t('Sent (exactly this)')}</span>
-                  <p>Ask <code>[PERSON_1]</code> to call <code>[PHONE_1]</code> about the offer.</p>
-                </div>
-                <div className="demo-row">
-                  <span className="demo-label">{t('Reply restored on this device')}</span>
-                  <p>Hi <b className="d-person">Sarah Lin</b>, could you ring <b className="d-phone">0912-345-678</b> today?</p>
-                </div>
+              <div>
+                <span>{t('Sent (exactly this)')}</span>
+                <p>Ask <code>[PERSON_1]</code> to call <code>[PHONE_1]</code> about the offer.</p>
+              </div>
+              <div>
+                <span>{t('Reply restored on this device')}</span>
+                <p>Hi <mark>Sarah Lin</mark>, could you ring <mark>0912-345-678</mark> today?</p>
               </div>
             </div>
           </section>
         )}
-        <div className="wrap">
         {error && <p className="error" data-testid="error">{t(error)}</p>}
 
         {turns.length === 0 && phase !== 'confirm' && (

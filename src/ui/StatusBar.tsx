@@ -31,13 +31,7 @@ export function StatusBar(p: Props) {
   return (
     <header className="status" data-testid="status">
       <div className="bar">
-      <span className="brand">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
-          <path d="M12 2.5 4.5 5.4v6.1c0 4.6 3.1 8.6 7.5 10 4.4-1.4 7.5-5.4 7.5-10V5.4L12 2.5Z" fill="currentColor" />
-          <path d="M8.6 9.4h2.2m2.4 0h2.2M8.6 13.2h6.8" stroke="var(--on-brand)" strokeWidth="1.8" strokeLinecap="round" fill="none" />
-        </svg>
-        {PRODUCT_NAME}
-      </span>
+      <span className="brand">{PRODUCT_NAME.split('-')[0]}-<b>{PRODUCT_NAME.split('-').slice(1).join('-')}</b></span>
       <select className="lang" value={p.uiLang} onChange={(e) => p.setUiLang(e.target.value as UiLang)} data-testid="ui-lang" aria-label={t('Language')}>
         {UI_LANGS.map(([id, label]) => <option key={id} value={id} lang={id}>{label}</option>)}
       </select>

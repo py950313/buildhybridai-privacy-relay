@@ -5,10 +5,13 @@
 :root {
   --paper: #ffffff; --ink: #111111; --muted: #565656; --rule: #d6d6d3; --rule-strong: #8c8c8a; --wash: #f4f4f2;
   --mark: #ffe14d; --mark-soft: #fff4b0; --on-mark: #111111; --err: #b3121d;
-  --display: "Bricolage Grotesque Variable", "IBM Plex Sans", "Noto Sans TC", "Microsoft JhengHei UI", "Noto Sans JP", "Malgun Gothic", sans-serif;
+  /* CJK fallbacks are system fonts, chosen per UI language below: a Traditional Chinese font listed
+     first would otherwise draw Japanese and Korean text with Taiwanese glyph shapes. */
+  --cjk: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei UI", "Hiragino Sans", "Yu Gothic UI", "Apple SD Gothic Neo", "Malgun Gothic";
+  --display: "Bricolage Grotesque Variable", "IBM Plex Sans", var(--cjk), sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
-  font-family: "IBM Plex Sans", "Noto Sans TC", "Microsoft JhengHei UI", "Noto Sans JP", "Yu Gothic UI", "Noto Sans KR", "Malgun Gothic", sans-serif;
-  font-size: 16px; line-height: 1.55; color: var(--ink); background: var(--paper);
+  font-family: "IBM Plex Sans", var(--cjk), sans-serif;
+  font-size: 100%; line-height: 1.55; color: var(--ink); background: var(--paper);
   color-scheme: light dark; scrollbar-color: var(--rule-strong) transparent; caret-color: var(--ink);
   -webkit-text-size-adjust: 100%;
 }
@@ -18,6 +21,9 @@
     --mark: #e3c63a; --mark-soft: #4a4215; --err: #ff8f85;
   }
 }
+:root:lang(zh-Hant) { --cjk: "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei UI", "Microsoft JhengHei"; }
+:root:lang(ja) { --cjk: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", "Meiryo"; }
+:root:lang(ko) { --cjk: "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic"; word-break: keep-all; overflow-wrap: break-word; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); }
 button, select, textarea, input { font: inherit; color: inherit; }

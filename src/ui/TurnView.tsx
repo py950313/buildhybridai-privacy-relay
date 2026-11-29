@@ -38,6 +38,7 @@ export function TurnView({ turn, onUseCloud, onPaste }: Props) {
   const t = useT();
   const [reply, setReply] = useState('');
   const [copied, setCopied] = useState(false);
+  const [answerCopied, setAnswerCopied] = useState(false);
   const out = turn.output;
   const note = turn.receiptNote ? t(turn.receiptNote) : '';
   return (
@@ -49,12 +50,12 @@ export function TurnView({ turn, onUseCloud, onPaste }: Props) {
           {turn.route === 'local' ? t('On this device') : turn.provider === 'copy' ? t('Copy and paste') : t('Cloud ({m})', { m: turn.provider })}
         </span>
         {turn.latencyMs !== undefined && <span className="muted"> {(turn.latencyMs / 1000).toFixed(1)} s</span>}
-        {turn.error && <p className="error" data-testid="turn-error">{t(turn.error)}</p>}
+        {turn.error && <p className="error" role="alert" data-testid="turn-error">{t(turn.error)}</p>}
         {turn.disclaimer && <p className="notice" data-testid="disclaimer">{turn.disclaimer}</p>}
         {out && 'local' in out && (
           <>
             <pre data-testid="answer">{rich(out.local, 'l')}</pre>
-            <p className="muted">{t('Ran on this device. Nothing was sent.')} {note}</p>
+            <p className="muted">{t('Ran on this device. No text was sent.')} {note}</p>
             {onUseCloud && <button onClick={onUseCloud} data-testid="use-cloud">{t('Use the cloud instead (masks first)')}</button>}
           </>
         )}
@@ -69,7 +70,9 @@ export function TurnView({ turn, onUseCloud, onPaste }: Props) {
             </pre>
             {out.invalid > 0 && <p className="notice">{t('{n} placeholder(s) came back changed and were not restored (shown in red).', { n: out.invalid })}</p>}
             {out.missing.length > 0 && <p className="muted" data-testid="missing">{t('Not used in the answer:')} {out.missing.join(', ')}</p>}
-            <button className="small" onClick={() => navigator.clipboard?.writeText(out.text)}>{t('Copy answer')}</button>
+            <button className="small" onClick={() => navigator.clipboard?.writeText(out.text).then(() => setAnswerCopied(true), () => {})}>
+              {t(answerCopied ? 'Copied' : 'Copy answer')}
+            </button>
           </>
         )}
         {turn.awaitingPaste && (
@@ -81,7 +84,7 @@ export function TurnView({ turn, onUseCloud, onPaste }: Props) {
               {t(copied ? 'Copied' : 'Copy masked text')}
             </button>
             <p>{t('2. Paste the AI\'s reply here. The placeholders are turned back into your details on this device.')}</p>
-            <textarea rows={6} value={reply} onChange={(e) => setReply(e.target.value)} data-testid="paste-reply" />
+            <textarea rows={6} value={reply} onChange={(e) => setReply(e.target.value)} data-testid="paste-reply" aria-label={t('Restore my details')} />
             <button className="primary" disabled={!reply.trim()} onClick={() => onPaste?.(reply)} data-testid="paste-restore">
               {t('Restore my details')}
             </button>

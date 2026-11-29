@@ -145,13 +145,12 @@ export function reconcile(
     1 + Math.max(0, ...next.filter((e) => e.type === type).map((e) => Number(e.id.split('_').pop())));
   for (const f of fresh.entities) {
     const fKeys = f.variants.map((v) => entityKey(f.type, v));
-    const match = next.find((e) => {
-      if (e.type !== f.type) return false;
-      const eKeys = e.variants.map((v) => entityKey(e.type, v));
-      if (fKeys.some((k) => eKeys.includes(k))) return true;
-      const nameLike = ['PERSON', 'ORG', 'LOCATION', 'ADDRESS'].includes(e.type);
-      return nameLike && fKeys.some((fk) => eKeys.some((ek) => containsAsWord(ek, fk) || containsAsWord(fk, ek)));
-    });
+    // Exact spelling wins over a containing one: once "John" and "John Smith" are two people,
+    // a later "John" must not be handed John Smith's placeholder.
+    const same = next.filter((e) => e.type === f.type).map((e) => ({ e, keys: e.variants.map((v) => entityKey(e.type, v)) }));
+    const nameLike = ['PERSON', 'ORG', 'LOCATION', 'ADDRESS'].includes(f.type);
+    const match = (same.find((x) => fKeys.some((k) => x.keys.includes(k)))
+      ?? (nameLike ? same.find((x) => fKeys.some((fk) => x.keys.some((ek) => containsAsWord(ek, fk) || containsAsWord(fk, ek)))) : undefined))?.e;
     if (match) {
       idMap.set(f.id, match.id);
       for (const v of f.variants) if (!match.variants.includes(v)) match.variants.push(v);

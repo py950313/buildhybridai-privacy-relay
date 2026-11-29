@@ -8,7 +8,7 @@ Stand-In
 
 ## Tagline (one line)
 
-Use cloud AI on private text without handing over the private parts.
+Use cloud AI on private text without handing over the private details.
 
 ## Inspiration
 
@@ -53,8 +53,9 @@ tasks can target thirteen.
   addresses), GLiNER via ONNX Runtime Web (fp16 on WebGPU, int8 on WASM as the fallback) and Gemini
   Nano; their results are merged and every original string is located by exact search.
 - Image and PDF text: Tesseract.js and pdf.js on the device, with Gemini Nano as a fallback for
-  noisy photos.
-- Vite + TypeScript, 116 unit tests, Firestore rules tests, and an end-to-end privacy test that
+  noisy photos. The OCR engine, its language data, the ONNX runtime and the fonts are served by
+  the site itself; only the detection model file comes from Hugging Face.
+- Vite + TypeScript, 127 unit tests, 13 Firestore rules tests (the server accepts counts only), and an end-to-end privacy test that
   intercepts every network request and fails if a marked original appears in any of them.
 
 ## Challenges we ran into

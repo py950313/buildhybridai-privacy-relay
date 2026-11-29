@@ -77,12 +77,14 @@ export function Composer(p: Props) {
       {p.task === 'custom' && (
         <textarea
           className="instruction" rows={2} value={p.instruction} data-testid="instruction"
+          aria-label={t('What should the AI do? (this is checked for private details too)')}
           placeholder={t('What should the AI do? (this is checked for private details too)')}
           onChange={(e) => p.setInstruction(e.target.value)}
         />
       )}
       <textarea
         rows={10} value={p.content} data-testid="content"
+        aria-label={t('Paste the email, document or report here.')}
         placeholder={t('Paste the email, document or report here.')}
         onChange={(e) => p.setContent(e.target.value)}
       />
@@ -94,9 +96,9 @@ export function Composer(p: Props) {
           />
           <span>{t('Add an image or PDF (read on this device)')}</span>
         </label>
-        {p.fileBusy !== null && <span className="muted" data-testid="file-busy">{p.fileBusy}</span>}
+        {p.fileBusy !== null && <span className="muted" role="status" data-testid="file-busy">{p.fileBusy}</span>}
       </div>
-      {p.fileError && <p className="error" data-testid="file-error">{t(p.fileError)}</p>}
+      {p.fileError && <p className="error" role="alert" data-testid="file-error">{t(p.fileError)}</p>}
       {p.fileInfo && (
         <p className="notice" data-testid="file-note" data-pages={p.fileInfo.pages} data-ocr={p.fileInfo.ocrPages} data-engine={p.fileInfo.engine ?? ''} data-confidence={p.fileInfo.confidence ?? ''}>
           {t('Text read from {name} on this device ({pages} page(s), {ocr} by OCR). The file itself is never uploaded.',

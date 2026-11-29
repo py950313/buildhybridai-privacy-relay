@@ -39,4 +39,6 @@ eval/out/
 
 # pdf.js runtime assets copied from node_modules
 public/pdfjs/
+public/tesseract/
+public/ort/
 eval/data/zhimg/

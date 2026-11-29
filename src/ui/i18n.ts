@@ -27,7 +27,7 @@ export function pickUiLang(stored: string | null, browser: readonly string[]): U
 export const ZH: Record<string, string> = {
   // header and intro
   'Language': '語言',
-  'Use cloud AI without handing over the private parts.': '用雲端 AI，不必交出隱私。',
+  'Use cloud AI without handing over the private details.': '用雲端 AI，不\u2060必\u2060交\u2060出\u2060隱\u2060私。',
   'Skip to content': '跳到主要內容',
   'How it works': '運作方式',
   'Answered on this device when it can be': '本機能回答的，就留在本機',
@@ -159,7 +159,7 @@ export const ZH: Record<string, string> = {
   'You': '你',
   'AI': 'AI',
   'Cloud ({m})': '雲端（{m}）',
-  'Ran on this device. Nothing was sent.': '在本機完成，沒有送出任何內容。',
+  'Ran on this device. No text was sent.': '在本機完成，沒有送出任何文字。',
   'Use the cloud instead (masks first)': '改用雲端（會先遮罩）',
   '{n} placeholder(s) came back changed and were not restored (shown in red).': '有 {n} 個代號被改寫，未還原（以紅色標示）。',
   'Not used in the answer:': '回覆中沒用到：',
@@ -191,7 +191,7 @@ export type T = (s: string, vars?: Record<string, string | number>) => string;
 
 export function translate(lang: UiLang, s: string, vars?: Record<string, string | number>): string {
   let out = lang === 'en' ? s : LOCALES[lang][s] ?? s;
-  if (vars) for (const [k, v] of Object.entries(vars)) out = out.replace(`{${k}}`, String(v));
+  if (vars) for (const [k, v] of Object.entries(vars)) out = out.replace(`{${k}}`, () => String(v));
   return out;
 }
 

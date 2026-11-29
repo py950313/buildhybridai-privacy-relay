@@ -1,6 +1,6 @@
 # Stand-In
 
-**Use cloud AI on private text without handing over the private parts.**
+**Use cloud AI on private text without handing over the private details.**
 
 People paste work email, contracts and health reports into chatbots every day, and those texts
 carry names, phone numbers, ID numbers, account numbers and diagnoses. Stand-In sits between
@@ -43,6 +43,10 @@ flowchart LR
 
 - **Images and PDFs** are read on the device (Tesseract.js and pdf.js, with Gemini Nano as a
   fallback for noisy photos). The file itself is never uploaded.
+- **What the page downloads**: the OCR engine and its language data, pdf.js, the ONNX runtime and
+  the fonts are served by this site, not a CDN. The detection model file (GLiNER) is downloaded
+  from Hugging Face the first time you allow it. Google services are used for sign-in, App Check
+  and the Gemini call.
 - **Follow-up questions** reuse the same placeholder table, so `[PERSON_1]` stays the same person.
   The table lives only in the tab's memory and is gone when the tab closes.
 - **Scenarios**: work email or document (short ones stay local), contract review and health-report

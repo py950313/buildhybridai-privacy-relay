@@ -1,7 +1,7 @@
 // FR strings for the UI; keys are the English strings (see ../i18n.ts).
 export const FR: Record<string, string> = {
   'Language': 'Langue',
-  'Use cloud AI without handing over the private parts.': "Utilisez l'IA cloud sans livrer vos données privées.",
+  'Use cloud AI without handing over the private details.': "Utilisez l'IA cloud sans livrer vos données privées.",
   'Skip to content': 'Aller au contenu',
   'How it works': 'Comment ça marche',
   'Answered on this device when it can be': 'Réponse sur cet appareil quand c\'est possible',
@@ -128,7 +128,7 @@ export const FR: Record<string, string> = {
   'You': 'Vous',
   'AI': 'IA',
   'Cloud ({m})': 'Cloud ({m})',
-  'Ran on this device. Nothing was sent.': 'Exécuté sur cet appareil. Rien n\'a été envoyé.',
+  'Ran on this device. No text was sent.': 'Exécuté sur cet appareil. Aucun texte n\'a été envoyé.',
   'Use the cloud instead (masks first)': 'Utiliser plutôt le cloud (masque d\'abord)',
   '{n} placeholder(s) came back changed and were not restored (shown in red).': '{n} marqueur(s) sont revenus modifiés et n\'ont pas été restaurés (affichés en rouge).',
   'Not used in the answer:': 'Non utilisés dans la réponse :',

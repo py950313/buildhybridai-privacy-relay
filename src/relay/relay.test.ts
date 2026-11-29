@@ -88,6 +88,25 @@ describe('reconcile (follow-up questions)', () => {
     expect(table.find((e) => e.id === 'PERSON_1')!.variants).toEqual(['John Smith', 'John']);
     expect(table.find((e) => e.id === 'PERSON_2')!.canonical).toBe('Mary Lee');
   });
+
+  // Protects: when "John Smith" and "John" are two people in the table, a later "John" gets
+  // John's placeholder, so the answer is not restored as the other person.
+  // Fails when: the containing-spelling rule is tried before the exact spelling.
+  // Does not show: which person a bare first name means when only "John Smith" is known
+  // (it is then treated as the same person, by design).
+  it('prefers the exact spelling over a longer name that contains it', () => {
+    const person = (n: number, name: string) => ({
+      id: `PERSON_${n}`, type: 'PERSON' as const, placeholder: `[PERSON_${n}]`, canonical: name, variants: [name],
+    });
+    const table = [person(1, 'John Smith'), person(2, 'John')];
+    const fresh = {
+      entities: [person(1, 'John')],
+      mentions: [{ start: 3, end: 7, type: 'PERSON' as const, entityId: 'PERSON_1', source: 'test' }],
+    };
+    const r = reconcile(table, fresh as Parameters<typeof reconcile>[1]);
+    expect(r.mentions[0].entityId).toBe('PERSON_2');
+    expect(r.table.find((e) => e.id === 'PERSON_1')!.variants).toEqual(['John Smith']);
+  });
 });
 
 describe('decideRoute', () => {

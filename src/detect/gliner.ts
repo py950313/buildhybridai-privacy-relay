@@ -172,6 +172,8 @@ export class GlinerLayer implements DetectionLayer {
       onnxSettings: {
         modelPath: `https://huggingface.co/${GLINER_REPO}/resolve/main/onnx/${v.file}`,
         executionProvider: v.ep,
+        // ONNX Runtime's wasm is served from this site (scripts/copy-pdfjs.mjs), not the library's default CDN.
+        wasmPaths: `${location.origin}${import.meta.env.BASE_URL}ort/`,
         multiThread: false, // gliner 0.0.19 worker crashes under Vite pre-bundling (#2)
       },
       transformersSettings: { allowLocalModels: false, useBrowserCache: true },

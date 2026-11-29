@@ -41,7 +41,12 @@ async function nanoRead(image: Blob): Promise<string> {
 
 let worker: Promise<TesseractWorker> | null = null;
 function tesseract(): Promise<TesseractWorker> {
-  worker ??= import('tesseract.js').then(({ createWorker }) => createWorker(['chi_tra', 'eng']));
+  worker ??= import('tesseract.js').then(({ createWorker }) => {
+    // Worker, wasm core and language data are served from this site (see scripts/copy-pdfjs.mjs),
+    // not from the library's default CDN.
+    const base = `${location.origin}${import.meta.env.BASE_URL}tesseract`;
+    return createWorker(['chi_tra', 'eng'], 1, { workerPath: `${base}/worker.min.js`, corePath: `${base}/core`, langPath: `${base}/lang` });
+  });
   worker.catch(() => { worker = null; });
   return worker;
 }

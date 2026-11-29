@@ -43,6 +43,8 @@ function initialLang(): UiLang {
   return pickUiLang(stored, navigator.languages ?? [navigator.language]);
 }
 
+const NO_TABLE: Entity[] = [];
+
 export default function App() {
   const [config, setConfig] = useState<AppConfig>(DEFAULT_CONFIG);
   const [nano, setNano] = useState<NanoState>('absent');
@@ -83,6 +85,8 @@ export default function App() {
   const [keys, setKeys] = useState<VaultState>({ exists: false, unlocked: false, anthropic: false, xai: false });
   const refreshKeys = () => { vaultState().then(setKeys); };
   const turnId = useRef(0);
+  // Bumped by Clear: work that was in flight then must not put the forgotten text back on screen.
+  const epoch = useRef(0);
 
   const cfg = config.scenarios[scenario];
   const setScenario = (s: ScenarioId) => {
@@ -167,15 +171,18 @@ export default function App() {
     setFileError('');
     setFileInfo(null);
     setFileBusy(t('Reading file on this device…'));
+    const ep = epoch.current;
     try {
       const r = await extractFile(file, {
         useNano: nanoReady,
         onProgress: (n, total) => setFileBusy(t('Reading page {n} of {total}…', { n, total })),
       });
-      setContent((prev) => (prev.trim() ? `${prev.trimEnd()}\n\n${r.text}` : r.text));
-      setFileInfo(r);
+      if (ep === epoch.current) {
+        setContent((prev) => (prev.trim() ? `${prev.trimEnd()}\n\n${r.text}` : r.text));
+        setFileInfo(r);
+      }
     } catch (e) {
-      setFileError(e instanceof ExtractError ? e.message : 'The file could not be read.');
+      if (ep === epoch.current) setFileError(e instanceof ExtractError ? e.message : 'The file could not be read.');
     }
     setFileBusy(null);
   }
@@ -183,12 +190,15 @@ export default function App() {
   async function runLocalTurn() {
     setPhase('running');
     const t0 = performance.now();
+    const ep = epoch.current;
     try {
       const out = await runLocal(buildPrompt(task, body, target), lang, outputLang(task, lang, target));
+      if (ep !== epoch.current) return;
       const latencyMs = performance.now() - t0;
       const id = addTurn({ route: 'local', provider: 'Gemini Nano', input: body, output: { local: out }, latencyMs });
       record(id, { scenario, route: 'local', provider: 'gemini', maskedCounts: {}, inputChars: body.length, latencyMs });
     } catch (e) {
+      if (ep !== epoch.current) return;
       addTurn({ route: 'local', provider: 'Gemini Nano', input: body, error: `On-device model failed: ${e instanceof Error ? e.message : e}` });
     }
     setPhase('idle');
@@ -197,13 +207,16 @@ export default function App() {
   async function startDetection(p: Pending) {
     setError('');
     setPhase('detecting');
+    const ep = epoch.current;
     try {
       const layers = detectionLayers({ glinerReady, nanoReady, zh: config.nanoZhDetection, focus: cfg.extraTypes });
       const r = await detect(p.body, { layers, chunkTokens: config.detectChunkTokens, overlapTokens: config.detectOverlapTokens });
+      if (ep !== epoch.current) return;
       setDraft(draftFrom(r));
       setPending(p);
       setPhase('confirm');
     } catch (e) {
+      if (ep !== epoch.current) return;
       setError(`Detection failed: ${e instanceof Error ? e.message : e}`);
       setPhase('idle');
     }
@@ -214,7 +227,9 @@ export default function App() {
     let route = cfg.forceCloud ? 'cloud' : choice === 'auto' ? decision.route : choice;
     if (!cfg.forceCloud && task === 'custom' && choice === 'auto' && nanoReady) {
       setPhase('running');
+      const ep = epoch.current;
       route = decideRoute({ ...routeInput, task: await classifyTask(instruction) }).route;
+      if (ep !== epoch.current) return;
     }
     if (route === 'local') return runLocalTurn();
     if (!online && activeProvider !== 'copy') {
@@ -244,6 +259,7 @@ export default function App() {
     const kept = out.table.filter((e) => sentPlaceholders.includes(e.placeholder));
     const disclaimer = cfg.disclaimer?.[uiLang] ?? cfg.disclaimer?.en;
     const t0 = performance.now();
+    const ep = epoch.current;
     setTable(out.table);
     if (copyMode) {
       // Nothing is sent: the user carries the masked text to another AI and pastes the reply back.
@@ -253,14 +269,16 @@ export default function App() {
     } else {
       let label = activeProvider as string;
       try {
-        chat.current ??= openChat();
-        label = chat.current.model;
-        const resp = await chat.current.send(out.masked);
+        const c = (chat.current ??= openChat());
+        label = c.model;
+        const resp = await c.send(out.masked);
+        if (ep !== epoch.current) return;
         const latencyMs = performance.now() - t0;
         const id = addTurn({ route: 'cloud', provider: label, input: pending.body, sent: out.masked, kept, latencyMs, disclaimer,
           output: restore(resp, out.table, sentPlaceholders) });
-        record(id, { scenario, route: 'cloud', provider: chat.current.provider, maskedCounts: countByType(out.mentions), inputChars: pending.body.length, latencyMs });
+        record(id, { scenario, route: 'cloud', provider: c.provider, maskedCounts: countByType(out.mentions), inputChars: pending.body.length, latencyMs });
       } catch (e) {
+        if (ep !== epoch.current) return;
         addTurn({ route: 'cloud', provider: label, input: pending.body, sent: out.masked, kept, error: describeError(e) });
       }
     }
@@ -277,6 +295,7 @@ export default function App() {
   }
 
   function clearAll() {
+    epoch.current++;
     chat.current = null;
     setTable([]);
     setTurns([]);
@@ -315,7 +334,7 @@ export default function App() {
         <div className="wrap">
         {turns.length === 0 && phase !== 'confirm' && (
           <section className="intro">
-            <h1>{t('Use cloud AI without handing over the private parts.')}</h1>
+            <h1>{t('Use cloud AI without handing over the private details.')}</h1>
             <p className="lead">{t('Use AI on private text. Short tasks run on this device; everything else is masked here first and restored here after.')}</p>
             <ol className="steps" aria-label={t('How it works')}>
               <li>{t('Answered on this device when it can be')}</li>
@@ -326,20 +345,20 @@ export default function App() {
             <div className="example" aria-hidden="true">
               <div>
                 <span>{t('You')}</span>
-                <p>Ask <mark>Sarah Lin</mark> to call <mark>0912-345-678</mark> about the offer.</p>
+                <p>Ask <mark>Sarah Lin</mark> to call <mark>0912-345-678</mark>.</p>
               </div>
               <div>
                 <span>{t('Sent (exactly this)')}</span>
-                <p>Ask <code>[PERSON_1]</code> to call <code>[PHONE_1]</code> about the offer.</p>
+                <p>Ask <code>[PERSON_1]</code> to call <code>[PHONE_1]</code>.</p>
               </div>
               <div>
                 <span>{t('Reply restored on this device')}</span>
-                <p>Hi <mark>Sarah Lin</mark>, could you ring <mark>0912-345-678</mark> today?</p>
+                <p><span className="restored">Sarah Lin</span>, please ring <span className="restored">0912-345-678</span>.</p>
               </div>
             </div>
           </section>
         )}
-        {error && <p className="error" data-testid="error">{t(error)}</p>}
+        {error && <p className="error" role="alert" data-testid="error">{t(error)}</p>}
 
         {turns.length === 0 && phase !== 'confirm' && (
           <Composer
@@ -366,7 +385,7 @@ export default function App() {
 
         {phase === 'confirm' && draft && (
           <Confirm
-            draft={draft} setDraft={setDraft} table={pending?.kind === 'followup' ? table : []}
+            draft={draft} setDraft={setDraft} table={pending?.kind === 'followup' ? table : NO_TABLE}
             manualMode={tier === 'manual'} copyMode={pending?.kind === 'followup' ? copySession : activeProvider === 'copy'}
             online={online} busy={false} onSend={send}
             onCancel={() => { setDraft(null); setPhase('idle'); }}
@@ -376,6 +395,7 @@ export default function App() {
         {lastCloud && phase === 'idle' && (
           <section className="followup">
             <textarea rows={3} value={followup} onChange={(e) => setFollowup(e.target.value)} data-testid="followup"
+              aria-label={t('Ask a follow-up (checked and masked the same way)')}
               placeholder={t('Ask a follow-up (checked and masked the same way)')} />
             <div className="row">
               <button className="primary" disabled={!followup.trim() || (!online && !copySession)} data-testid="followup-submit"

@@ -120,7 +120,7 @@ export function KeysPanel({ state, onChange }: Props) {
           </div>
         </div>
       )}
-      {msg && <p className="error" data-testid="vault-error">{t(msg)}</p>}
+      {msg && <p className="error" role="alert" data-testid="vault-error">{t(msg)}</p>}
     </details>
   );
 }

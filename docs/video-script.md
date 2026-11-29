@@ -92,7 +92,7 @@ Chinese, and the full method and its limits are in the repository.
 
 **Screen:** logo / name, URL, GitHub link.
 
-**Voice:** Stand-In. Use AI on private text, without giving the private parts away.
+**Voice:** Stand-In. Use AI on private text, without giving the private details away.
 Built with Firebase AI Logic, Gemini Nano and Gemini.
 
 ---

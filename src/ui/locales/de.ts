@@ -1,7 +1,7 @@
 // DE strings for the UI; keys are the English strings (see ../i18n.ts).
 export const DE: Record<string, string> = {
   'Language': 'Sprache',
-  'Use cloud AI without handing over the private parts.': 'Cloud-KI nutzen, ohne private Angaben preiszugeben.',
+  'Use cloud AI without handing over the private details.': 'Cloud-KI nutzen, ohne private Angaben preiszugeben.',
   'Skip to content': 'Zum Inhalt springen',
   'How it works': 'So funktioniert es',
   'Answered on this device when it can be': 'Antwort auf diesem Gerät, wenn es möglich ist',
@@ -128,7 +128,7 @@ export const DE: Record<string, string> = {
   'You': 'Sie',
   'AI': 'KI',
   'Cloud ({m})': 'Cloud ({m})',
-  'Ran on this device. Nothing was sent.': 'Auf diesem Gerät ausgeführt. Nichts wurde gesendet.',
+  'Ran on this device. No text was sent.': 'Auf diesem Gerät ausgeführt. Es wurde kein Text gesendet.',
   'Use the cloud instead (masks first)': 'Stattdessen die Cloud verwenden (maskiert zuerst)',
   '{n} placeholder(s) came back changed and were not restored (shown in red).': '{n} Platzhalter kamen verändert zurück und wurden nicht wiederhergestellt (rot dargestellt).',
   'Not used in the answer:': 'In der Antwort nicht verwendet:',

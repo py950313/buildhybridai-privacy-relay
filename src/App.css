@@ -9,12 +9,16 @@
 h1, h2, h3, .brand { font-family: var(--display); }
 h1 { font-size: clamp(2rem, 1.1rem + 3.6vw, 3.6rem); line-height: 1.04; letter-spacing: -.02em; font-weight: 700; margin: 0 0 20px;
   max-width: 17ch; text-wrap: balance; word-break: auto-phrase; }
+/* The Latin display face is set tight; CJK glyphs need room, and ch is too narrow a unit for them. */
+:lang(zh-Hant) h1, :lang(ja) h1, :lang(ko) h1 { line-height: 1.2; letter-spacing: 0; max-width: 14em; }
+:lang(ko) h1 { word-break: keep-all; }
 h2 { font-size: 1.6rem; line-height: 1.15; letter-spacing: -.01em; font-weight: 650; margin: 0 0 8px; text-wrap: balance; }
+h2:focus { outline: none; }
 h3 { font-size: 1.05rem; margin: 0 0 4px; }
 p { margin: 8px 0; }
 .lead { font-size: 1.1rem; max-width: 56ch; margin: 0; text-wrap: pretty; }
 .muted { color: var(--muted); }
-.notice { background: var(--mark-soft); padding: 8px 12px; }
+.notice { border-left: 3px solid var(--ink); padding: 4px 0 4px 12px; }
 .error { color: var(--err); border: 1px solid var(--err); padding: 8px 12px; font-weight: 600; }
 span.notice { display: inline-block; }
 pre { white-space: pre-wrap; word-break: break-word; font: inherit; margin: 4px 0; }
@@ -28,10 +32,17 @@ button { min-height: 42px; border: 1px solid var(--ink); background: transparent
   cursor: pointer; transition: background-color .12s ease-out, color .12s ease-out; }
 button:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
 button:active:not(:disabled) { transform: translateY(1px); }
-button:disabled { opacity: .35; cursor: not-allowed; }
+button:disabled { color: var(--muted); border-color: var(--rule-strong); cursor: not-allowed; }
 button.primary { background: var(--ink); color: var(--paper); font-weight: 600; padding-inline: 22px; }
 button.primary:hover:not(:disabled) { background: var(--mark); color: var(--on-mark); }
-button.small, select.small { min-height: 32px; padding: 3px 10px; font-size: .875rem; margin-left: 6px; }
+button.primary:disabled { background: var(--wash); color: var(--muted); }
+/* Touch screens keep :hover after a tap; do not leave the button looking pressed. */
+@media (hover: none) {
+  button:hover:not(:disabled) { background: transparent; color: var(--ink); }
+  button.primary:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+}
+button.small, select.small { min-height: 32px; padding: 3px 10px; font-size: .875rem; }
+.entities .small { margin-left: 6px; }
 select { min-height: 42px; border: 1px solid var(--rule-strong); background-color: var(--paper); border-radius: 3px;
   padding: 6px 32px 6px 10px; cursor: pointer; max-width: 100%; appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23808080' stroke-width='1.6'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E");
@@ -39,36 +50,40 @@ select { min-height: 42px; border: 1px solid var(--rule-strong); background-colo
 select:hover { border-color: var(--ink); }
 select.small { padding-right: 28px; }
 textarea, .keys-form input { width: 100%; border: 1px solid var(--ink); background: var(--paper); border-radius: 3px; padding: 14px 16px; }
-textarea { resize: vertical; min-height: 4.5em; line-height: 1.6; }
+textarea { resize: vertical; min-height: 4.5em; line-height: 1.6; word-break: normal; }
+textarea[readonly] { background: var(--wash); border-color: var(--rule-strong); }
 textarea::placeholder, input::placeholder { color: var(--muted); }
 label { font-size: .875rem; font-weight: 500; }
 label select { font-size: 1rem; margin-left: 6px; }
 @media (pointer: coarse) {
   button, select { min-height: 46px; }
-  button.small, select.small { min-height: 40px; }
+  button.small, select.small { min-height: 44px; }
 }
 
 /* Header: a title line and a status line */
 .status { border-bottom: 1px solid var(--ink); font-size: .875rem; }
 .status .bar, .status .caps { display: flex; flex-wrap: wrap; align-items: center; }
 .status .bar { gap: 8px; padding-top: 14px; padding-bottom: 8px; }
-.status .caps { gap: 2px 18px; padding-bottom: 12px; color: var(--muted); }
+.status .caps { gap: 2px 18px; padding-bottom: 12px; color: var(--muted); font-size: .8125rem; }
 .brand { font-size: 1.4rem; font-weight: 700; letter-spacing: -.01em; margin-right: auto; }
 .brand b { font-weight: 700; background: var(--ink); color: var(--paper); padding: 0 6px 1px; margin-left: 1px; }
 .status select, .status button { min-height: 34px; padding-block: 2px; border-color: transparent; font-size: .875rem; }
 .status select:hover, .status select:focus-visible { border-color: var(--ink); }
 .status .clear { text-decoration: underline; text-underline-offset: 3px; padding-inline: 8px; }
 .status .tier { color: var(--ink); font-weight: 600; }
-.status .tier-manual { background: var(--mark-soft); padding: 0 6px; }
 .status .offline { color: var(--err); font-weight: 600; }
 .status .cap button { min-height: 28px; padding: 0 10px; margin-left: 4px; border-color: var(--ink); color: var(--ink); }
+@media (pointer: coarse) {
+  .status select, .status button, .status .cap button { min-height: 44px; }
+  .status select { font-size: 1rem; }
+}
 
 /* Intro */
 .intro { margin-bottom: 44px; }
 .steps { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; padding: 0; }
 .example { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 28px; margin-top: 36px; }
 .example > div { border-top: 2px solid var(--ink); padding-top: 10px; }
-.example span { font-size: .8125rem; color: var(--muted); }
+.example > div > span { font-size: .8125rem; color: var(--muted); }
 .example p { margin: 4px 0 0; font-size: 1.0625rem; line-height: 1.75; }
 .example mark, .example code { white-space: nowrap; }
 /* The one authored motion: the bars are drawn over the placeholders once. The text is readable throughout. */
@@ -82,12 +97,13 @@ label select { font-size: 1rem; margin-left: 6px; }
 .badge { display: inline-block; font-size: .875rem; font-weight: 600; padding: 2px 8px; white-space: nowrap; }
 .route-local { background: var(--mark); color: var(--on-mark); }
 .route-cloud { background: var(--ink); color: var(--paper); }
-.route .muted { flex: 1; min-width: 180px; font-size: .9rem; }
+/* The reason takes the rest of the first row, so the selects and the button always share the second. */
+.route .muted { flex: 1 1 calc(100% - 14rem); font-size: .9rem; }
 .route .primary { margin-left: auto; }
 .filepick input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.filepick span { display: inline-block; padding: 9px 0; cursor: pointer; font-size: 1rem;
+.filepick span { display: block; padding: 9px 0 9px 1.1em; text-indent: -1.1em; cursor: pointer; font-size: 1rem;
   text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-.filepick span::before { content: "+\00a0"; text-decoration: none; display: inline-block; }
+.filepick span::before { content: "+"; display: inline-block; width: 1.1em; text-indent: 0; text-decoration: none; }
 .filepick span:hover { text-decoration-thickness: 2px; }
 .filepick input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 5px var(--mark); }
 .filepick input:disabled + span { opacity: .35; cursor: not-allowed; }
@@ -101,10 +117,13 @@ label select { font-size: 1rem; margin-left: 6px; }
 /* Confirm screen */
 .highlight { white-space: pre-wrap; word-break: break-word; border: 1px solid var(--ink); border-radius: 3px;
   padding: 16px; line-height: 2.1; max-height: 420px; overflow: auto; margin-top: 16px; }
-.highlight mark { color: #111; border: 1px solid; border-radius: 2px; padding: 2px 4px; cursor: pointer; }
+.highlight mark { background: var(--mark); color: var(--on-mark); padding: 2px 4px; cursor: pointer; }
 .highlight mark:hover { filter: brightness(.93); }
-.highlight mark.off { color: var(--ink); text-decoration: line-through; }
-.highlight sup { font-family: var(--mono); font-size: .62rem; margin-left: 4px; font-weight: 500; }
+/* Kept in clear: sent as written, so no highlight and no bar. */
+.highlight mark.off { background: none; color: inherit; text-decoration: underline dashed var(--rule-strong); text-underline-offset: 4px; }
+.highlight mark.off sup { display: none; }
+.highlight sup { font-family: var(--mono); font-size: .62rem; margin-left: 4px; font-weight: 500;
+  background: var(--ink); color: var(--paper); padding: 1px 4px; }
 details > summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
 details > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
 .manual { margin: 16px 0 8px; }
@@ -114,22 +133,25 @@ details > summary:hover { text-decoration: underline; text-underline-offset: 3px
 .entities td { border-bottom: 1px solid var(--rule); }
 .entities td:nth-child(3) { word-break: break-word; }
 .entities td:nth-child(4) { font-variant-numeric: tabular-nums; }
-.entities tr.off td:not(.actions) { opacity: .45; }
+.entities tr.off td:not(.actions) { color: var(--muted); }
+.entities tr.off code { background: none; color: var(--muted); padding-left: 0; }
 .entities .actions { white-space: nowrap; text-align: right; padding-right: 0; }
-.chip { color: #111; padding: 2px 8px; font-size: .8125rem; font-weight: 500; white-space: nowrap; }
-.unlocated { background: var(--mark-soft); padding: 12px 16px; margin: 16px 0; }
+.chip { white-space: nowrap; }
+.unlocated { border-left: 3px solid var(--ink); padding: 4px 0 4px 12px; margin: 16px 0; }
 
 /* Conversation */
 .turn { border-top: 2px solid var(--ink); margin-top: 32px; }
 .wrap > .turn:first-child { margin-top: 0; }
 .turn .you { padding: 16px 0; border-bottom: 1px solid var(--rule); color: var(--muted); }
 .turn .ai { padding: 16px 0 8px; }
+.ai > .badge { font-family: var(--mono); font-weight: 500; font-size: .8125rem; }
 .turn .you > strong, .turn .ai > strong { font-family: var(--display); font-size: 1.05rem; color: var(--ink); margin-right: 8px; }
 .turn .you pre { max-height: 200px; overflow: auto; }
 .turn pre[data-testid="answer"] { margin: 12px 0 16px; line-height: 1.7; max-width: 72ch; }
 /* Restored details: highlighter over the lower half of the line, as if marked by hand. */
 .restored { background: linear-gradient(transparent 52%, var(--mark) 52%); }
-@media (prefers-color-scheme: dark) { .restored { background: linear-gradient(transparent 84%, var(--mark) 84%); } }
+/* On dark paper a thin underline reads as a link; use a dim band with a bright foot. */
+@media (prefers-color-scheme: dark) { .restored { background: linear-gradient(var(--mark-soft) 84%, var(--mark) 84%); } }
 mark.invalid { background: none; color: var(--err); font-weight: 600; text-decoration: underline wavy var(--err); text-underline-offset: 3px; }
 /* The receipt reads like one. */
 .receipt { font-family: var(--mono); font-size: .8125rem; line-height: 1.6; max-width: 620px; margin-top: 20px;
@@ -157,6 +179,7 @@ mark.invalid { background: none; color: var(--err); font-weight: 600; text-decor
   .intro { margin-bottom: 32px; }
   .example { grid-template-columns: 1fr; margin-top: 24px; }
   .example > div { padding: 8px 0 12px; }
+  .example p { font-size: 1rem; line-height: 1.6; }
   .entities th:nth-child(4), .entities td:nth-child(4) { display: none; }
   .entities .actions { white-space: normal; }
   .route > select, .route > button { flex: 1 1 100%; margin-left: 0; }

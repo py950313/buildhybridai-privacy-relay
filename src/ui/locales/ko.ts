@@ -1,7 +1,7 @@
 // KO strings for the UI; keys are the English strings (see ../i18n.ts).
 export const KO: Record<string, string> = {
   'Language': '언어',
-  'Use cloud AI without handing over the private parts.': '클라우드 AI를 쓰면서도 개인정보는 넘기지 않습니다.',
+  'Use cloud AI without handing over the private details.': '클라우드 AI를 쓰면서도 개인정보는 넘기지 않습니다.',
   'Skip to content': '본문으로 건너뛰기',
   'How it works': '작동 방식',
   'Answered on this device when it can be': '기기에서 답할 수 있으면 기기 안에서 처리',
@@ -128,7 +128,7 @@ export const KO: Record<string, string> = {
   'You': '나',
   'AI': 'AI',
   'Cloud ({m})': '클라우드({m})',
-  'Ran on this device. Nothing was sent.': '이 기기에서 실행했습니다. 아무것도 전송하지 않았습니다.',
+  'Ran on this device. No text was sent.': '이 기기에서 실행했습니다. 텍스트는 전송하지 않았습니다.',
   'Use the cloud instead (masks first)': '대신 클라우드 사용(먼저 가림)',
   '{n} placeholder(s) came back changed and were not restored (shown in red).': '대체 기호 {n}개가 바뀐 채로 돌아와 복원하지 않았습니다(빨간색으로 표시).',
   'Not used in the answer:': '답변에 쓰이지 않음:',

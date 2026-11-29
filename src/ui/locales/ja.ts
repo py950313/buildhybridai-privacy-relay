@@ -1,7 +1,7 @@
 // JA strings for the UI; keys are the English strings (see ../i18n.ts).
 export const JA: Record<string, string> = {
   'Language': '言語',
-  'Use cloud AI without handing over the private parts.': 'クラウド AI を使っても、個人情報は渡さない。',
+  'Use cloud AI without handing over the private details.': 'クラウド AI を使っても、個人情報は渡さない。',
   'Skip to content': '本文へスキップ',
   'How it works': 'しくみ',
   'Answered on this device when it can be': '端末で答えられるものは端末内で処理',
@@ -128,7 +128,7 @@ export const JA: Record<string, string> = {
   'You': 'あなた',
   'AI': 'AI',
   'Cloud ({m})': 'クラウド（{m}）',
-  'Ran on this device. Nothing was sent.': 'この端末で実行しました。何も送信していません。',
+  'Ran on this device. No text was sent.': 'この端末で実行しました。テキストは送信していません。',
   'Use the cloud instead (masks first)': '代わりにクラウドを使う（先にマスクします）',
   '{n} placeholder(s) came back changed and were not restored (shown in red).': '{n} 個の記号が書き換えられて戻ってきたため、元に戻していません（赤で表示）。',
   'Not used in the answer:': '回答で使われなかったもの：',

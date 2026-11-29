@@ -1,9 +1,9 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ENTITY_TYPES, type Entity, type EntityType } from '../detect/types';
 import { spanKey } from '../relay/placeholders';
 import { addManual, derive, setEntityMasked, toggleMention, type Draft } from '../relay/session';
 import { useT } from './i18n';
-import { TYPE_COLOR, TYPE_LABEL } from './types';
+import { TYPE_LABEL } from './types';
 
 type Props = {
   draft: Draft;
@@ -23,6 +23,10 @@ export function Confirm({ draft, setDraft, table, manualMode, copyMode, online, 
   const excluded = useMemo(() => new Set(draft.excluded), [draft.excluded]);
   const ta = useRef<HTMLTextAreaElement>(null);
   const [markType, setMarkType] = useState<EntityType>('PERSON');
+  // Decided once: marking the first item must not close the panel the user is working in.
+  const [manualOpen] = useState(der.mentions.length === 0 || manualMode);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus(), []);
   const byId = new Map(der.table.map((e) => [e.id, e]));
 
   // Highlighted rendering of the original text.
@@ -35,7 +39,8 @@ export function Confirm({ draft, setDraft, table, manualMode, copyMode, online, 
     parts.push(
       <mark
         key={spanKey(m)} className={off ? 'off' : ''} data-testid="mention"
-        style={{ background: off ? 'transparent' : TYPE_COLOR[m.type], borderColor: TYPE_COLOR[m.type] }}
+        role="button" tabIndex={0} aria-pressed={!off}
+        onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); setDraft(toggleMention(draft, m)); } }}
         title={`${e.placeholder} · ${t(TYPE_LABEL[m.type])} · ${m.source}${m.reason ? ` · ${m.reason}` : ''}`}
         onClick={() => setDraft(toggleMention(draft, m))}
       >
@@ -57,7 +62,7 @@ export function Confirm({ draft, setDraft, table, manualMode, copyMode, online, 
 
   return (
     <section className="confirm" data-testid="confirm">
-      <h2>{t('Check what will be hidden')}</h2>
+      <h2 ref={heading} tabIndex={-1}>{t('Check what will be hidden')}</h2>
       <p className="muted">
         {t('Highlighted items are replaced by placeholders before anything is sent. Click an item to keep it in clear.')}
         {manualMode && <> {t('Manual mode: only fixed formats (IDs, phones, emails, cards, addresses) are found automatically; mark names yourself.')}</>}
@@ -65,11 +70,11 @@ export function Confirm({ draft, setDraft, table, manualMode, copyMode, online, 
       {draft.warnings.map((w) => <p key={w} className="notice">{w}</p>)}
       <div className="highlight" data-testid="highlight">{parts}</div>
 
-      <details className="manual" open={der.mentions.length === 0 || manualMode}>
+      <details className="manual" open={manualOpen}>
         <summary>{t('Mark something the detector missed')}</summary>
-        <textarea ref={ta} readOnly rows={5} value={draft.text} data-testid="mark-source" />
+        <textarea ref={ta} readOnly rows={5} value={draft.text} data-testid="mark-source" aria-label={t('Mark something the detector missed')} />
         <div className="row">
-          <select value={markType} onChange={(e) => setMarkType(e.target.value as EntityType)} data-testid="mark-type">
+          <select value={markType} onChange={(e) => setMarkType(e.target.value as EntityType)} data-testid="mark-type" aria-label={t('Type')}>
             {ENTITY_TYPES.map((x) => <option key={x} value={x}>{t(TYPE_LABEL[x])}</option>)}
           </select>
           <button onClick={markSelection} data-testid="mark-button">{t('Mark selection (all occurrences)')}</button>
@@ -86,7 +91,7 @@ export function Confirm({ draft, setDraft, table, manualMode, copyMode, online, 
             return (
               <tr key={e.id} className={on ? '' : 'off'}>
                 <td><code>{e.placeholder}</code></td>
-                <td><span className="chip" style={{ background: TYPE_COLOR[e.type] }}>{t(TYPE_LABEL[e.type])}</span></td>
+                <td><span className="chip">{t(TYPE_LABEL[e.type])}</span></td>
                 <td>
                   {e.variants.join(' / ')}
                   {e.variants.length > 1 && e.variants.map((v) => (
@@ -102,7 +107,7 @@ export function Confirm({ draft, setDraft, table, manualMode, copyMode, online, 
                     {t(on ? 'Keep in clear' : 'Mask')}
                   </button>
                   {sameType.length > 0 && (
-                    <select className="small" value=""
+                    <select className="small" value="" aria-label={t('Same as…')}
                       onChange={(ev) => ev.target.value && setDraft({ ...draft, ops: [...draft.ops, { kind: 'merge', keep: ev.target.value, drop: e.id }] })}>
                       <option value="">{t('Same as…')}</option>
                       {sameType.map((x) => <option key={x.id} value={x.id}>{x.placeholder} {x.canonical}</option>)}
@@ -128,7 +133,7 @@ export function Confirm({ draft, setDraft, table, manualMode, copyMode, online, 
         <button className="primary" disabled={busy || (!online && !copyMode)} onClick={onSend} data-testid="send">
           {t(copyMode ? 'Show masked text to copy ({n} hidden)' : 'Send masked text ({n} hidden)', { n: maskedCount })}
         </button>
-        {!online && !copyMode && <span className="notice" data-testid="offline-msg">{t('Offline: connect to send to the cloud.')}</span>}
+        {!online && !copyMode && <span className="notice" role="alert" data-testid="offline-msg">{t('Offline: connect to send to the cloud.')}</span>}
       </div>
     </section>
   );

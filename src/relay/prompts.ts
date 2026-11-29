@@ -13,7 +13,8 @@ const TASK_TEXT: Record<Exclude<Task, 'custom'>, (t?: OutLang) => string> = {
 export const PLACEHOLDER_RULE =
   'The text contains placeholders such as [PERSON_1] or [EMAIL_2] that stand for hidden private details. ' +
   'Copy every placeholder you use exactly as written, including the square brackets and capital letters. ' +
-  'Do not translate, rename, renumber or fill in placeholders, and do not ask what they contain.';
+  'Do not translate, rename, renumber or fill in placeholders, and do not ask what they contain. ' +
+  'Never invent new placeholders: names and other details written out in plain text stay exactly as written.';
 
 /** System instruction for the cloud chat (masked text only). */
 export const CLOUD_SYSTEM = `You are a helpful assistant. ${PLACEHOLDER_RULE}`;

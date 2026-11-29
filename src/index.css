@@ -1,13 +1,38 @@
+/* Design tokens. System fonts only: a privacy tool should not call a font CDN. */
 :root {
-  --bg: #ffffff; --fg: #1d2330; --muted: #5f6b7a; --line: #d9dee5; --panel: #f5f7fa;
-  --accent: #1a73e8; --local: #1e8e3e; --cloud: #8430ce; --warn: #b06000; --err: #c5221f;
-  font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei UI", sans-serif;
-  line-height: 1.5; color: var(--fg); background: var(--bg);
+  /* The header and intro are always dark ("ink"); the working area follows the system theme. */
+  --ink: #0a1c21; --ink-2: #102a31; --ink-line: #24424a; --ink-fg: #eef6f6; --ink-muted: #9fb8bd;
+  --mint: #34d5c0; --amber: #f6c445; --pink: #f49ac1; --violet: #b4bcff;
+
+  --bg: #f5f4ef; --panel: #ffffff; --sunken: #f1f3f2; --fg: #0f2227; --muted: #51646a; --line: #dcdfdb;
+  --accent: #0b7a70; --accent-hover: #086058; --on-accent: #ffffff; --accent-soft: #dcf3ef;
+  --local: #0b7a70; --on-local: #ffffff; --local-soft: #dcf3ef;
+  --cloud: #4a45d6; --on-cloud: #ffffff; --cloud-soft: #e8e7fc;
+  --warn: #8a4b06; --warn-soft: #fcf0d9; --err: #b42318; --err-soft: #fde8e6;
+  --restored: #cdeee0; --on-brand: var(--ink);
+  --radius: 16px; --radius-sm: 10px;
+  --shadow: 0 1px 2px rgb(10 28 33 / .05), 0 12px 32px -12px rgb(10 28 33 / .18);
+  font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei UI", "Noto Sans JP",
+    "Noto Sans KR", "Malgun Gothic", sans-serif;
+  font-size: 16px; line-height: 1.55; color: var(--fg); background: var(--bg);
+  color-scheme: light dark;
+  -webkit-text-size-adjust: 100%;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #14171c; --fg: #e6e9ee; --muted: #9aa5b4; --line: #333a45; --panel: #1d2128;
-    --accent: #8ab4f8; --local: #81c995; --cloud: #c58af9; --warn: #fdd663; --err: #f28b82; }
+  :root {
+    --bg: #071316; --panel: #0f2227; --sunken: #0a1a1e; --fg: #e6efef; --muted: #9fb3b8; --line: #21383f;
+    --accent: #34d5c0; --accent-hover: #6fe6d6; --on-accent: #04201d; --accent-soft: #113532;
+    --local: #34d5c0; --on-local: #04201d; --local-soft: #113532;
+    --cloud: #b4bcff; --on-cloud: #14163a; --cloud-soft: #23264d;
+    --warn: #fbbf24; --warn-soft: #33270b; --err: #fca5a5; --err-soft: #3a1614;
+    --restored: #164437;
+    --shadow: 0 1px 2px rgb(0 0 0 / .5), 0 12px 32px -12px rgb(0 0 0 / .6);
+  }
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); }
-button, select, textarea { font: inherit; color: inherit; }
+button, select, textarea, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

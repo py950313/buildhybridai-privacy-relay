@@ -22,6 +22,18 @@ export type Turn = {
 
 type Props = { turn: Turn; onUseCloud?: () => void; onPaste?: (reply: string) => void };
 
+/**
+ * Light formatting for model answers: **bold**, "* item" bullets and "# heading" lines. Display
+ * only; "Copy answer" still copies the text as the model wrote it.
+ */
+function rich(text: string, key: string | number): React.ReactNode[] {
+  const cleaned = text.replace(/^([ \t]*)[*-] +/gm, '$1• ').replace(/^#{1,6} +(.+)$/gm, '**$1**');
+  return cleaned.split(/(\*\*[^*\n]+\*\*)/g).map((part, i) =>
+    part.length > 4 && part.startsWith('**') && part.endsWith('**')
+      ? <strong key={`${key}-${i}`}>{part.slice(2, -2)}</strong>
+      : part);
+}
+
 export function TurnView({ turn, onUseCloud, onPaste }: Props) {
   const t = useT();
   const [reply, setReply] = useState('');
@@ -41,7 +53,7 @@ export function TurnView({ turn, onUseCloud, onPaste }: Props) {
         {turn.disclaimer && <p className="notice" data-testid="disclaimer">{turn.disclaimer}</p>}
         {out && 'local' in out && (
           <>
-            <pre data-testid="answer">{out.local}</pre>
+            <pre data-testid="answer">{rich(out.local, 'l')}</pre>
             <p className="muted">{t('Ran on this device. Nothing was sent.')} {note}</p>
             {onUseCloud && <button onClick={onUseCloud} data-testid="use-cloud">{t('Use the cloud instead (masks first)')}</button>}
           </>
@@ -50,7 +62,7 @@ export function TurnView({ turn, onUseCloud, onPaste }: Props) {
           <>
             <pre data-testid="answer">
               {out.segments.map((s, i) =>
-                s.kind === 'text' ? s.text
+                s.kind === 'text' ? rich(s.text, i)
                   : s.kind === 'restored' ? <span key={i} className="restored" title={s.placeholder}>{s.text}</span>
                     : <mark key={i} className="invalid" data-testid="invalid" title={s.reason}>{s.text}</mark>,
               )}

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import './App.css';
-import { PRODUCT_NAME } from './config/product';
 import type { ScenarioId } from './config/scenarios';
 import { estimateTokens } from './detect/chunk';
 import { detect } from './detect/engine';
@@ -23,7 +22,7 @@ import { saveReceipt, type ReceiptStats } from './services/receipts';
 import { Composer, type RouteChoice } from './ui/Composer';
 import { Confirm } from './ui/Confirm';
 import { KeysPanel } from './ui/KeysPanel';
-import { LangContext, translate, type UiLang } from './ui/i18n';
+import { LangContext, pickUiLang, translate, type UiLang } from './ui/i18n';
 import { StatusBar, type GlinerState } from './ui/StatusBar';
 import { TurnView, type Turn } from './ui/TurnView';
 
@@ -39,11 +38,9 @@ function describeError(e: unknown): string {
 }
 
 function initialLang(): UiLang {
-  try {
-    return localStorage.getItem('ui-lang') === 'zh' ? 'zh' : 'en';
-  } catch {
-    return 'en';
-  }
+  let stored: string | null = null;
+  try { stored = localStorage.getItem('ui-lang'); } catch { /* private mode */ }
+  return pickUiLang(stored, navigator.languages ?? [navigator.language]);
 }
 
 export default function App() {
@@ -62,6 +59,8 @@ export default function App() {
     setUiLangState(l);
     try { localStorage.setItem('ui-lang', l); } catch { /* private mode */ }
   };
+  // Screen readers and the browser's own translation prompt follow the document language.
+  useEffect(() => { document.documentElement.lang = uiLang === 'zh' ? 'zh-Hant' : uiLang; }, [uiLang]);
   const [scenario, setScenarioState] = useState<ScenarioId>('email');
   const [task, setTask] = useState<Task>('rewrite');
   const [target, setTarget] = useState<OutLang>('en');
@@ -243,7 +242,7 @@ export default function App() {
     setPhase('sending');
     const sentPlaceholders = placeholdersIn(out.masked, out.table);
     const kept = out.table.filter((e) => sentPlaceholders.includes(e.placeholder));
-    const disclaimer = cfg.disclaimer?.[uiLang];
+    const disclaimer = cfg.disclaimer?.[uiLang] ?? cfg.disclaimer?.en;
     const t0 = performance.now();
     setTable(out.table);
     if (copyMode) {
@@ -299,6 +298,7 @@ export default function App() {
   return (
     <LangContext.Provider value={uiLang}>
     <div className="app">
+      <a className="skip" href="#main">{t('Skip to content')}</a>
       <StatusBar
         tier={tier} nano={nano} nanoProgress={nanoProgress}
         onPrepareNano={() => {
@@ -311,9 +311,38 @@ export default function App() {
         gliner={gliner} glinerVariant={glinerVariant} glinerSizeMB={glinerSize} glinerMsg={glinerMsg} onDownloadGliner={startGliner}
         online={online} onClear={clearAll} uiLang={uiLang} setUiLang={setUiLang}
       />
-      <main>
-        <h1>{PRODUCT_NAME}</h1>
-        <p className="muted">{t('Use AI on private text. Short tasks run on this device; everything else is masked here first and restored here after.')}</p>
+      <main id="main">
+        {turns.length === 0 && phase !== 'confirm' && (
+          <section className="hero">
+            <div className="hero-in">
+              <div className="hero-text">
+                <h1>{t('Use cloud AI without handing over the private parts.')}</h1>
+                <p className="lead">{t('Use AI on private text. Short tasks run on this device; everything else is masked here first and restored here after.')}</p>
+                <ol className="steps" aria-label={t('How it works')}>
+                  <li>{t('Answered on this device when it can be')}</li>
+                  <li>{t('Private details masked before the cloud')}</li>
+                  <li>{t('Reply restored on this device')}</li>
+                </ol>
+              </div>
+              {/* Decorative example with made-up details; the same idea is spelled out in the list. */}
+              <div className="demo" aria-hidden="true">
+                <div className="demo-row">
+                  <span className="demo-label">{t('You')}</span>
+                  <p>Ask <b className="d-person">Sarah Lin</b> to call <b className="d-phone">0912-345-678</b> about the offer.</p>
+                </div>
+                <div className="demo-row demo-cloud">
+                  <span className="demo-label">{t('Sent (exactly this)')}</span>
+                  <p>Ask <code>[PERSON_1]</code> to call <code>[PHONE_1]</code> about the offer.</p>
+                </div>
+                <div className="demo-row">
+                  <span className="demo-label">{t('Reply restored on this device')}</span>
+                  <p>Hi <b className="d-person">Sarah Lin</b>, could you ring <b className="d-phone">0912-345-678</b> today?</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+        <div className="wrap">
         {error && <p className="error" data-testid="error">{t(error)}</p>}
 
         {turns.length === 0 && phase !== 'confirm' && (
@@ -335,9 +364,9 @@ export default function App() {
               ? () => startDetection({ kind: 'first', task, target, body: t.input }) : undefined} />
         ))}
 
-        {phase === 'detecting' && <p className="muted" data-testid="detecting">{t('Looking for private details on this device…')}</p>}
-        {phase === 'running' && <p className="muted">{t('Working on this device…')}</p>}
-        {phase === 'sending' && <p className="muted" data-testid="sending">{t('Sending masked text…')}</p>}
+        {phase === 'detecting' && <p className="working" role="status" data-testid="detecting">{t('Looking for private details on this device…')}</p>}
+        {phase === 'running' && <p className="working" role="status">{t('Working on this device…')}</p>}
+        {phase === 'sending' && <p className="working" role="status" data-testid="sending">{t('Sending masked text…')}</p>}
 
         {phase === 'confirm' && draft && (
           <Confirm
@@ -362,6 +391,7 @@ export default function App() {
           </section>
         )}
         {turns.length > 0 && !lastCloud && phase === 'idle' && <button onClick={clearAll} data-testid="new-task">{t('New task')}</button>}
+        </div>
       </main>
     </div>
     </LangContext.Provider>

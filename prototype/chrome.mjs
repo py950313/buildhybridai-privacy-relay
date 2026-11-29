@@ -7,7 +7,7 @@ const PW_DISABLE_FEATURES =
   '--disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,AvoidCorsURLLoaderRestartOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion';
 
 export async function launchChrome() {
-  return chromium.launchPersistentContext(path.resolve('prototype/.profiles/chrome'), {
+  const ctx = await chromium.launchPersistentContext(path.resolve('prototype/.profiles/chrome'), {
     channel: 'chrome',
     headless: false,
     ignoreDefaultArgs: [
@@ -18,4 +18,9 @@ export async function launchChrome() {
     ],
     args: ['--disable-features=Translate,MediaRouter'],
   });
+  // The app follows the browser language on first visit; the tests read English status text.
+  await ctx.addInitScript(() => {
+    try { if (!localStorage.getItem('ui-lang')) localStorage.setItem('ui-lang', 'en'); } catch { /* opaque origin */ }
+  });
+  return ctx;
 }

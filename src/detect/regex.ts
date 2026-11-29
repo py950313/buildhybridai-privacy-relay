@@ -215,9 +215,14 @@ export function detectRegex(text: string): Span[] {
   for (const r of RECOGNIZERS) {
     r.pattern.lastIndex = 0;
     for (const m of n.text.matchAll(r.pattern)) {
-      const s = m.index!;
-      const e = s + m[0].length;
+      let s = m.index!;
+      let e = s + m[0].length;
       if (r.validate && !r.validate(m[0], n.text, s)) continue;
+      if (r.type === 'PHONE') {
+        // "(+44 20 7946 0958)": the bracket around the number belongs to the sentence, not the number.
+        if (m[0].endsWith(')') && !m[0].includes('(')) e--;
+        if (m[0].startsWith('(') && !m[0].includes(')')) s++;
+      }
       if (taken.some(([a, b]) => s < b && a < e)) continue;
       taken.push([s, e]);
       const [os, oe] = toOriginal(n, s, e);

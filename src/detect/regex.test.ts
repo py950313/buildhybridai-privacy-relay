@@ -121,6 +121,14 @@ describe('in running text', () => {
     expect(spans.map((s) => s.type)).toEqual(['PHONE', 'EMAIL', 'ID_NUMBER']);
     for (const s of spans) expect(t.slice(s.start, s.end)).toBe(s.text);
   });
+  // Protects: a bracket that closes the sentence is not masked with the phone number, so the
+  // masked text keeps its punctuation. Fails if the trailing ")" is swallowed again.
+  it('leaves a bracket around a phone number out of the mark', () => {
+    const phones = (t: string) => detectRegex(t).filter((s) => s.type === 'PHONE').map((s) => s.text);
+    expect(phones('Priya (p@consult-demo.io, +44 20 7946 0958) will be paid.')).toEqual(['+44 20 7946 0958']);
+    expect(phones('請回電（電話 (0912-345-678 即可')).toEqual(['0912-345-678']);
+    expect(phones('市話 (02)2345-6789。')).toEqual(['(02)2345-6789']);
+  });
   it('full-width digits map back to the full-width original', () => {
     const t = '電話：０９１２－３４５－６７８';
     const [s] = detectRegex(t);

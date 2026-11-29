@@ -1,10 +1,38 @@
-// Minimal i18n: English strings are the keys; Traditional Chinese is looked up when selected.
+// Minimal i18n: English strings are the keys; other languages are looked up when selected and
+// fall back to English for a missing key.
 import { createContext, useContext } from 'react';
+import { DE } from './locales/de';
+import { ES } from './locales/es';
+import { FR } from './locales/fr';
+import { JA } from './locales/ja';
+import { KO } from './locales/ko';
 
-export type UiLang = 'en' | 'zh';
+export const UI_LANGS = [
+  ['en', 'English'], ['zh', '繁體中文'], ['ja', '日本語'], ['ko', '한국어'],
+  ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch'],
+] as const;
+export type UiLang = (typeof UI_LANGS)[number][0];
 export const LangContext = createContext<UiLang>('en');
 
-const ZH: Record<string, string> = {
+/** Stored choice first, then the browser's languages, then English. */
+export function pickUiLang(stored: string | null, browser: readonly string[]): UiLang {
+  const known = (c: string) => UI_LANGS.find(([id]) => id === c)?.[0];
+  for (const c of [stored ?? '', ...browser]) {
+    const hit = known(c.toLowerCase().split('-')[0]);
+    if (hit) return hit;
+  }
+  return 'en';
+}
+
+export const ZH: Record<string, string> = {
+  // header and intro
+  'Language': '語言',
+  'Use cloud AI without handing over the private parts.': '用雲端 AI，不必交出隱私。',
+  'Skip to content': '跳到主要內容',
+  'How it works': '運作方式',
+  'Answered on this device when it can be': '本機能回答的，就留在本機',
+  'Private details masked before the cloud': '上雲之前，先遮掉敏感內容',
+  'Reply restored on this device': '回覆在本機還原',
   // status bar
   'Full: on-device AI + private detection': '完整模式：本機 AI＋本機偵測',
   'Private detection (no on-device AI here: everything is masked, then sent)': '本機偵測模式（此瀏覽器沒有本機 AI：一律遮罩後才送出）',
@@ -39,10 +67,6 @@ const ZH: Record<string, string> = {
   'Analyze / explain': '分析／說明',
   'Custom instruction': '自訂指令',
   'Into': '翻成',
-  'English': '英文',
-  'Traditional Chinese': '繁體中文',
-  'Japanese': '日文',
-  'Spanish': '西班牙文',
   'What should the AI do? (this is checked for private details too)': '要 AI 做什麼？（這段也會檢查有沒有個資）',
   'Paste the email, document or report here.': '把信件、文件或報告貼在這裡。',
   'On this device': '在本機處理',
@@ -161,10 +185,12 @@ const ZH: Record<string, string> = {
   'ID number': '證號', 'Card': '卡號', 'Account': '帳號', 'Date of birth': '生日', 'Medical': '醫療', 'Financial': '財務',
 };
 
+export const LOCALES: Record<Exclude<UiLang, 'en'>, Record<string, string>> = { zh: ZH, ja: JA, ko: KO, es: ES, fr: FR, de: DE };
+
 export type T = (s: string, vars?: Record<string, string | number>) => string;
 
 export function translate(lang: UiLang, s: string, vars?: Record<string, string | number>): string {
-  let out = lang === 'zh' ? ZH[s] ?? s : s;
+  let out = lang === 'en' ? s : LOCALES[lang][s] ?? s;
   if (vars) for (const [k, v] of Object.entries(vars)) out = out.replace(`{${k}}`, String(v));
   return out;
 }

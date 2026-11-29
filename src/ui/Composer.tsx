@@ -1,6 +1,6 @@
 import type { ScenarioConfig, ScenarioId } from '../config/scenarios';
 import { ACCEPT, type Extracted } from '../extract';
-import type { OutLang, Route, RouteDecision, Task } from '../relay/router';
+import { OUT_LANGS, type OutLang, type Route, type RouteDecision, type Task } from '../relay/router';
 import type { ProviderId } from '../services/providers';
 import { useT, type UiLang } from './i18n';
 
@@ -67,16 +67,13 @@ export function Composer(p: Props) {
         {p.task === 'translate' && (
           <label>
             {t('Into')}{' '}
-            <select value={p.target} onChange={(e) => p.setTarget(e.target.value as OutLang)}>
-              <option value="en">{t('English')}</option>
-              <option value="zh">{t('Traditional Chinese')}</option>
-              <option value="ja">{t('Japanese')}</option>
-              <option value="es">{t('Spanish')}</option>
+            <select value={p.target} onChange={(e) => p.setTarget(e.target.value as OutLang)} data-testid="target">
+              {OUT_LANGS.map(([id, label]) => <option key={id} value={id} lang={id}>{label}</option>)}
             </select>
           </label>
         )}
       </div>
-      {cfg.disclaimer && <p className="notice" data-testid="disclaimer">{cfg.disclaimer[p.uiLang]}</p>}
+      {cfg.disclaimer && <p className="notice" data-testid="disclaimer">{cfg.disclaimer[p.uiLang] ?? cfg.disclaimer.en}</p>}
       {p.task === 'custom' && (
         <textarea
           className="instruction" rows={2} value={p.instruction} data-testid="instruction"

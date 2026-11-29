@@ -3,7 +3,14 @@
 import type { NanoLang } from '../detect/nano';
 
 export type Task = 'rewrite' | 'shorten' | 'translate' | 'summarize' | 'analyze' | 'custom';
-export type OutLang = 'en' | 'zh' | 'ja' | 'es';
+/** Translation targets: id, the name shown in the menu (in that language), the name used in the prompt. */
+export const OUT_LANGS = [
+  ['en', 'English', 'English'], ['zh', '繁體中文', 'Traditional Chinese'], ['zh-CN', '简体中文', 'Simplified Chinese'],
+  ['ja', '日本語', 'Japanese'], ['ko', '한국어', 'Korean'], ['es', 'Español', 'Spanish'], ['fr', 'Français', 'French'],
+  ['de', 'Deutsch', 'German'], ['pt', 'Português', 'Portuguese'], ['it', 'Italiano', 'Italian'],
+  ['vi', 'Tiếng Việt', 'Vietnamese'], ['th', 'ไทย', 'Thai'], ['id', 'Bahasa Indonesia', 'Indonesian'],
+] as const;
+export type OutLang = (typeof OUT_LANGS)[number][0];
 export type Route = 'local' | 'cloud';
 
 export const LOCAL_TASKS: readonly Task[] = ['rewrite', 'shorten', 'translate', 'summarize'];

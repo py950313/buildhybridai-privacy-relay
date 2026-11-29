@@ -34,8 +34,9 @@ Stand-In runs in the browser between the user and the cloud model.
 It also reads images and PDFs on the device (the file is never uploaded), keeps placeholders stable
 across follow-up questions, offers three scenarios (work email, contract review, health report),
 supports a user's own Claude or Grok key stored encrypted in the browser, and has a
-"copy and paste to any AI" mode in which the app sends nothing at all. The UI is in English and
-Traditional Chinese.
+"copy and paste to any AI" mode in which the app sends nothing at all. The UI comes in seven
+languages (English, Traditional Chinese, Japanese, Korean, Spanish, French, German) and translation
+tasks can target thirteen.
 
 ## How we built it
 
@@ -53,7 +54,7 @@ Traditional Chinese.
   Nano; their results are merged and every original string is located by exact search.
 - Image and PDF text: Tesseract.js and pdf.js on the device, with Gemini Nano as a fallback for
   noisy photos.
-- Vite + TypeScript, 110 unit tests, Firestore rules tests, and an end-to-end privacy test that
+- Vite + TypeScript, 116 unit tests, Firestore rules tests, and an end-to-end privacy test that
   intercepts every network request and fails if a marked original appears in any of them.
 
 ## Challenges we ran into

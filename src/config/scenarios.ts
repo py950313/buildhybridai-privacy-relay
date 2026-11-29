@@ -15,7 +15,8 @@ export type ScenarioConfig = {
   extraTypes: EntityType[];
   /** Replaces the generic "analyze" instruction. Contains no user data. */
   analyzeInstruction?: string;
-  disclaimer?: { en: string; zh: string };
+  /** Keyed by UI language; English is the fallback. */
+  disclaimer?: { en: string } & Partial<Record<string, string>>;
 };
 
 export const SCENARIO_DEFAULTS: Record<ScenarioId, ScenarioConfig> = {
@@ -41,6 +42,11 @@ export const SCENARIO_DEFAULTS: Record<ScenarioId, ScenarioConfig> = {
     disclaimer: {
       en: 'For understanding your report only. This is not medical advice; talk to a doctor about your results.',
       zh: '僅供理解報告，非醫療建議；檢查結果請與醫師討論。',
+      ja: '結果を理解するための説明です。医療上の助言ではありません。結果については医師にご相談ください。',
+      ko: '결과를 이해하기 위한 설명일 뿐 의료 조언이 아닙니다. 결과는 의사와 상담하세요.',
+      es: 'Solo para entender tu informe. No es un consejo médico; habla con un médico sobre tus resultados.',
+      fr: "Uniquement pour comprendre votre bilan. Ce n'est pas un avis médical ; parlez de vos résultats à un médecin.",
+      de: 'Nur zum Verständnis Ihres Berichts. Dies ist keine medizinische Beratung; besprechen Sie Ihre Ergebnisse mit einem Arzt.',
     },
   },
   free: {

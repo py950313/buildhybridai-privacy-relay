@@ -15,7 +15,7 @@ the user and the cloud model, inside the browser:
 3. **The reply is restored on the device.** Placeholders turn back into the real details locally.
    A placeholder the model altered is flagged, never guessed. A receipt shows exactly what left.
 
-Live app: https://buildhybridai-2026-fdbba.web.app (English and Traditional Chinese UI)
+Live app: https://buildhybridai-2026-fdbba.web.app (UI in English, Traditional Chinese, Japanese, Korean, Spanish, French and German; it follows the browser language on first visit)
 
 ## What makes it different
 
@@ -124,7 +124,7 @@ including what is **not** covered, is listed in `eval/README.md`.
 - To check the privacy claim yourself, keep DevTools' Network panel open and search request
   payloads for any marked name.
 
-**Also worth trying:** add an image or PDF; ask a follow-up question; switch the UI to 中文; choose
+**Also worth trying:** add an image or PDF; ask a follow-up question; switch the UI language (seven are built in); choose
 "Copy and paste to any AI" to use any chatbot without the app sending anything.
 
 ## Run it yourself

@@ -31,7 +31,9 @@ export function StatusBar(p: Props) {
   return (
     <header className="status" data-testid="status">
       <div className="bar">
-      <span className="brand">{PRODUCT_NAME.split('-')[0]}-<b>{PRODUCT_NAME.split('-').slice(1).join('-')}</b></span>
+      <button type="button" className="brand" onClick={() => { p.onClear(); window.scrollTo(0, 0); }} data-testid="home" title={t('New task')}>
+        {PRODUCT_NAME.split('-')[0]}-<b>{PRODUCT_NAME.split('-').slice(1).join('-')}</b>
+      </button>
       <select className="lang" value={p.uiLang} onChange={(e) => p.setUiLang(e.target.value as UiLang)} data-testid="ui-lang" aria-label={t('Language')}>
         {UI_LANGS.map(([id, label]) => <option key={id} value={id} lang={id === 'zh' ? 'zh-Hant' : id}>{label}</option>)}
       </select>

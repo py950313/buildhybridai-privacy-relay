@@ -17,6 +17,8 @@ Recording notes
 ## 0:00 - 0:20 The problem
 
 **Screen:** a chatbot tab with a work email pasted in, cursor hovering over "send". Freeze.
+Put an instruction above the email so it reads like a real request, for example:
+"Can you rewrite this email so it sounds more professional? I need to send it to my manager."
 
 **Voice:** Every day people paste work email, contracts and health reports into AI chatbots. Those
 texts carry names, phone numbers, ID and account numbers. Once you press send, they're on someone

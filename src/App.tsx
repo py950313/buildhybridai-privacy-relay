@@ -388,7 +388,7 @@ export default function App() {
               ? () => startDetection({ kind: 'first', task, target, body: t.input }) : undefined} />
         ))}
 
-        {phase === 'detecting' && <p className="working" role="status" data-testid="detecting">{t('Looking for private details on this device…')}</p>}
+        {phase === 'detecting' && <p className="working" role="status" data-testid="detecting">{t(gliner === 'loading' ? 'Loading the detection model. This can take a minute…' : 'Looking for private details on this device…')}</p>}
         {phase === 'running' && <p className="working" role="status">{t('Working on this device…')}</p>}
         {phase === 'sending' && <p className="working" role="status" data-testid="sending">{t('Sending masked text…')}</p>}
 

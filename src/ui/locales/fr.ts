@@ -141,6 +141,7 @@ export const FR: Record<string, string> = {
   'Statistics were not saved.': 'Les statistiques n\'ont pas été enregistrées.',
   'Use AI on private text. Short tasks run on this device; everything else is masked here first and restored here after.': 'Utilisez l\'IA sur des textes privés. Les tâches courtes s\'exécutent sur cet appareil ; tout le reste est d\'abord masqué ici, puis restauré ici.',
   'Looking for private details on this device…': 'Recherche des données privées sur cet appareil…',
+  'Loading the detection model. This can take a minute…': 'Chargement du modèle de détection. Cela peut prendre une minute…',
   'Working on this device…': 'Traitement sur cet appareil…',
   'Sending masked text…': 'Envoi du texte masqué…',
   'Ask a follow-up (checked and masked the same way)': 'Poser une autre question (vérifiée et masquée de la même façon)',

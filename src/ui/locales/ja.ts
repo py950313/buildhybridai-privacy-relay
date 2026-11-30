@@ -141,6 +141,7 @@ export const JA: Record<string, string> = {
   'Statistics were not saved.': '統計は保存されませんでした。',
   'Use AI on private text. Short tasks run on this device; everything else is masked here first and restored here after.': '個人情報を含む文章でも AI を使えます。短いタスクはこの端末で処理し、それ以外はここでマスクしてから送り、返答はここで元に戻します。',
   'Looking for private details on this device…': 'この端末で個人情報を探しています…',
+  'Loading the detection model. This can take a minute…': '検出モデルを読み込んでいます。1分ほどかかることがあります…',
   'Working on this device…': 'この端末で処理しています…',
   'Sending masked text…': 'マスク済みテキストを送信しています…',
   'Ask a follow-up (checked and masked the same way)': '続けて質問する（同じように確認してマスクします）',

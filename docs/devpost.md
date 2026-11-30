@@ -125,4 +125,4 @@ onnxruntime-web, tesseract.js, pdf.js, typescript, vite, playwright
 
 - Live app: https://buildhybridai-2026-fdbba.web.app
 - Code: https://github.com/py950313/buildhybridai-privacy-relay (Apache-2.0)
-- Video: (YouTube link after recording)
+- Video: https://youtu.be/M26-NRCKUfY

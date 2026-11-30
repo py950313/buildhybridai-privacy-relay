@@ -66,7 +66,7 @@ export function StatusBar(p: Props) {
           </button>
         )}
       </span>
-      <span className={`cap ${p.online ? '' : 'offline'}`}>{t(p.online ? 'Online' : 'Offline: cloud disabled')}</span>
+      <span className={`cap ${p.online ? 'online' : 'offline'}`}>{t(p.online ? 'Online' : 'Offline: cloud disabled')}</span>
       </div>
     </header>
   );

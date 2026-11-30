@@ -19,6 +19,7 @@ type Props = {
   setScenario: (s: ScenarioId) => void;
   scenarios: Record<ScenarioId, ScenarioConfig>;
   decision: RouteDecision;
+  onExample: () => void;
   choice: RouteChoice;
   setChoice: (c: RouteChoice) => void;
   localAllowed: boolean;
@@ -96,6 +97,7 @@ export function Composer(p: Props) {
           />
           <span>{t('Add an image or PDF (read on this device)')}</span>
         </label>
+        {empty && p.fileBusy === null && <button type="button" className="link" onClick={p.onExample} data-testid="example">{t('Try an example')}</button>}
         {p.fileBusy !== null && <span className="muted" role="status" data-testid="file-busy">{p.fileBusy}</span>}
       </div>
       {p.fileError && <p className="error" role="alert" data-testid="file-error">{t(p.fileError)}</p>}

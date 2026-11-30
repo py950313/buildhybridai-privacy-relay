@@ -141,6 +141,8 @@ export const KO: Record<string, string> = {
   'Statistics were not saved.': '통계가 저장되지 않았습니다.',
   'Use AI on private text. Short tasks run on this device; everything else is masked here first and restored here after.': '개인정보가 담긴 글에도 AI를 쓰세요. 짧은 작업은 이 기기에서 처리하고, 나머지는 여기서 먼저 가린 뒤 보내며 답변은 여기서 복원합니다.',
   'Looking for private details on this device…': '이 기기에서 개인정보를 찾는 중…',
+  '{n} hidden · {k} of them in the sent text': '{n}개 가림 · 보낸 글에 남은 것 {k}개',
+  'Try an example': '예시로 해 보기',
   'Loading the detection model. This can take a minute…': '감지 모델을 불러오는 중입니다. 1분 정도 걸릴 수 있습니다…',
   'Working on this device…': '이 기기에서 처리 중…',
   'Sending masked text…': '가린 텍스트를 전송하는 중…',

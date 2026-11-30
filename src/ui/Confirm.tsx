@@ -128,7 +128,7 @@ export function Confirm({ draft, setDraft, table, manualMode, copyMode, online, 
         </div>
       )}
 
-      <div className="row">
+      <div className="row sendbar">
         <button onClick={onCancel}>{t('Back')}</button>
         <button className="primary" disabled={busy || (!online && !copyMode)} onClick={onSend} data-testid="send">
           {t(copyMode ? 'Show masked text to copy ({n} hidden)' : 'Send masked text ({n} hidden)', { n: maskedCount })}

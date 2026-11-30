@@ -34,6 +34,12 @@ function rich(text: string, key: string | number): React.ReactNode[] {
       : part);
 }
 
+/** How many hidden entities still have one of their spellings in the text that left the device. */
+const leaked = (sent: string, kept: Entity[]) => {
+  const hay = sent.toLowerCase();
+  return kept.filter((e) => e.variants.some((v) => hay.includes(v.toLowerCase()))).length;
+};
+
 export function TurnView({ turn, onUseCloud, onPaste }: Props) {
   const t = useT();
   const [reply, setReply] = useState('');
@@ -92,9 +98,24 @@ export function TurnView({ turn, onUseCloud, onPaste }: Props) {
         )}
         {turn.sent !== undefined && !turn.awaitingPaste && (
           <details className="receipt" data-testid="receipt">
-            <summary>{t('Receipt: what left this device')}</summary>
-            <h4>{t(turn.provider === 'copy' ? 'Copied by you (exactly this)' : 'Sent (exactly this)')}</h4>
-            <pre data-testid="sent">{turn.sent}</pre>
+            <summary>
+              {t('Receipt: what left this device')}
+              {turn.kept && (
+                <span className="tally" data-testid="receipt-tally">
+                  {t('{n} hidden · {k} of them in the sent text', { n: turn.kept.length, k: leaked(turn.sent, turn.kept) })}
+                </span>
+              )}
+            </summary>
+            <div className="compare">
+              <div>
+                <h4>{t('You')}</h4>
+                <pre>{turn.input}</pre>
+              </div>
+              <div>
+                <h4>{t(turn.provider === 'copy' ? 'Copied by you (exactly this)' : 'Sent (exactly this)')}</h4>
+                <pre data-testid="sent">{turn.sent}</pre>
+              </div>
+            </div>
             <h4>{t('Kept on this device')}</h4>
             <ul>{turn.kept?.map((e) => <li key={e.id}><code>{e.placeholder}</code> = {e.variants.join(' / ')}</li>)}</ul>
             <p className="muted">{t('The placeholder table exists only in this tab. Closing it or pressing Clear erases it.')}</p>

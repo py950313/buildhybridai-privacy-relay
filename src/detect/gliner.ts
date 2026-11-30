@@ -39,10 +39,10 @@ const LABELS = Object.keys(LABEL_TO_TYPE);
 /** Pronouns and common words the model tags as names (measured false positives in #2). */
 export const ZH_STOPLIST = new Set(['我', '你', '妳', '他', '她', '它', '幫我', '我們', '你們', '他們', '她們', '咱們', '自己', '大家', '產品', '公司']);
 
-export type GlinerVariant = { name: 'fp16' | 'int8'; file: string; ep: 'webgpu' | 'wasm'; threshold: number };
+export type GlinerVariant = { name: 'fp16' | 'int8'; file: string; ep: 'webgpu' | 'wasm'; threshold: number; sizeMB: number };
 export const VARIANTS: Record<'fp16' | 'int8', GlinerVariant> = {
-  fp16: { name: 'fp16', file: 'model_fp16.onnx', ep: 'webgpu', threshold: 0.3 },
-  int8: { name: 'int8', file: 'model_int8.onnx', ep: 'wasm', threshold: 0.02 },
+  fp16: { name: 'fp16', file: 'model_fp16.onnx', ep: 'webgpu', threshold: 0.3, sizeMB: 580 },
+  int8: { name: 'int8', file: 'model_int8.onnx', ep: 'wasm', threshold: 0.02, sizeMB: 349 },
 };
 export const SLOW_CHUNK_MS = 10_000;
 
@@ -150,6 +150,50 @@ export function splitForModel(text: string, max = 300): string[] {
 
 export type GlinerProgress = (msg: string) => void;
 
+const MODEL_CACHE = 'gliner-model-v1';
+
+/**
+ * Downloads the model file ourselves so the page can show progress, and keeps it in the browser's
+ * Cache Storage so later visits do not download it again. Returns the URL instead when anything
+ * goes wrong; the runtime then fetches it the way it always did.
+ */
+export async function fetchModel(url: string, expectedMB: number, onProgress: GlinerProgress): Promise<Uint8Array | string> {
+  try {
+    const cache = typeof caches !== 'undefined' ? await caches.open(MODEL_CACHE).catch(() => null) : null;
+    const cached = await cache?.match(url);
+    const res = cached ?? await fetch(url);
+    if (!res.ok || !res.body) return url;
+    const total = Number(res.headers.get('content-length')) || 0;
+    const totalMB = total ? Math.round(total / 1e6) : expectedMB;
+    let buf = new Uint8Array(total || 64 * 1024 * 1024);
+    let got = 0;
+    let shown = -1;
+    const reader = res.body.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (got + value.length > buf.length) {
+        const bigger = new Uint8Array(Math.max(buf.length * 2, got + value.length));
+        bigger.set(buf.subarray(0, got));
+        buf = bigger;
+      }
+      buf.set(value, got);
+      got += value.length;
+      const mb = Math.round(got / 1e6);
+      if (!cached && mb !== shown) { shown = mb; onProgress(`${mb} / ${totalMB} MB`); }
+    }
+    const bytes = got === buf.length ? buf : buf.slice(0, got);
+    if (total && got !== total) return url;
+    if (!cached && cache) {
+      // Not awaited: a full disk or a refused quota must not stop the model from loading.
+      cache.put(url, new Response(bytes, { headers: { 'content-length': String(got), 'content-type': 'application/octet-stream' } })).catch(() => {});
+    }
+    return bytes;
+  } catch {
+    return url;
+  }
+}
+
 export class GlinerLayer implements DetectionLayer {
   readonly source = 'gliner' as const;
   private model: GlinerModel | null = null;
@@ -167,20 +211,23 @@ export class GlinerLayer implements DetectionLayer {
 
   private async load(v: GlinerVariant) {
     const { Gliner } = await import('gliner');
-    const g = new Gliner({
-      tokenizerPath: GLINER_REPO,
-      onnxSettings: {
-        modelPath: `https://huggingface.co/${GLINER_REPO}/resolve/main/onnx/${v.file}`,
+    const url = `https://huggingface.co/${GLINER_REPO}/resolve/main/onnx/${v.file}`;
+    const onnxSettings = {
+        modelPath: await fetchModel(url, v.sizeMB, this.onProgress) as Uint8Array | string,
         executionProvider: v.ep,
         // ONNX Runtime's wasm is served from this site (scripts/copy-pdfjs.mjs), not the library's default CDN.
         wasmPaths: `${location.origin}${import.meta.env.BASE_URL}ort/`,
         multiThread: false, // gliner 0.0.19 worker crashes under Vite pre-bundling (#2)
-      },
+    };
+    const g = new Gliner({
+      tokenizerPath: GLINER_REPO,
+      onnxSettings,
       transformersSettings: { allowLocalModels: false, useBrowserCache: true },
       maxWidth: 12,
     });
     this.onProgress(`loading GLiNER ${v.name}`);
     await g.initialize();
+    onnxSettings.modelPath = url; // the runtime has its own copy now; let the download buffer go
     this.model = g;
     this.variant = v;
   }

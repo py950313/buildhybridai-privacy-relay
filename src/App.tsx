@@ -45,6 +45,15 @@ function initialLang(): UiLang {
 
 const NO_TABLE: Entity[] = [];
 
+// Made-up people and details, for the "Try an example" button.
+const EXAMPLE_TEXT = `Hello,
+
+Sarah Lin from Northwind Trading called about her order. She asked us to phone her on 0912-345-678 or write to sarah.lin@northwind-demo.com before Friday.
+
+Please sort this out today and tell Kevin Chen when it is done.
+
+Thanks`;
+
 export default function App() {
   const [config, setConfig] = useState<AppConfig>(DEFAULT_CONFIG);
   const [nano, setNano] = useState<NanoState>('absent');
@@ -377,6 +386,7 @@ export default function App() {
             localAllowed={nanoReady} online={online} busy={phase !== 'idle' || fileBusy !== null} onSubmit={submit}
             provider={activeProvider} setProvider={setProvider} providerReady={providerReady}
             onFile={handleFile} fileBusy={fileBusy} fileInfo={fileInfo} fileError={fileError}
+            onExample={() => { setTask('rewrite'); setChoice('cloud'); setContent(EXAMPLE_TEXT); }}
           />
         )}
 
@@ -388,7 +398,8 @@ export default function App() {
               ? () => startDetection({ kind: 'first', task, target, body: t.input }) : undefined} />
         ))}
 
-        {phase === 'detecting' && <p className="working" role="status" data-testid="detecting">{t(gliner === 'loading' ? 'Loading the detection model. This can take a minute…' : 'Looking for private details on this device…')}</p>}
+        {phase === 'detecting' && <p className="working" role="status" data-testid="detecting">{t(gliner === 'loading' ? 'Loading the detection model. This can take a minute…' : 'Looking for private details on this device…')}
+          {gliner === 'loading' && /MB$/.test(glinerMsg) && <span className="progress" data-testid="model-progress"> {glinerMsg}</span>}</p>}
         {phase === 'running' && <p className="working" role="status">{t('Working on this device…')}</p>}
         {phase === 'sending' && <p className="working" role="status" data-testid="sending">{t('Sending masked text…')}</p>}
 

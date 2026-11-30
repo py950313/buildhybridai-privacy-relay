@@ -173,6 +173,8 @@ export const ZH: Record<string, string> = {
   // app
   'Use AI on private text. Short tasks run on this device; everything else is masked here first and restored here after.': '放心把私密文字交給 AI：短任務在本機完成；其他內容先在本機遮罩，回覆再在本機還原。',
   'Looking for private details on this device…': '正在本機尋找敏感內容…',
+  '{n} hidden · {k} of them in the sent text': '遮了 {n} 項 · 其中 {k} 項出現在送出的文字裡',
+  'Try an example': '試試範例',
   'Loading the detection model. This can take a minute…': '正在載入偵測模型，可能需要一分鐘…',
   'Working on this device…': '本機處理中…',
   'Sending masked text…': '正在送出遮罩後的文字…',

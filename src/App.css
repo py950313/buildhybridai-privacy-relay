@@ -165,6 +165,17 @@ mark.invalid { background: none; color: var(--err); font-weight: 600; text-decor
 .receipt ul { margin: 0; padding: 0; list-style: none; }
 .receipt li { margin: 4px 0; word-break: break-word; }
 .receipt .muted { margin: 12px 0 0; }
+/* Receipt summary line, and the original next to what was sent. */
+.receipt .tally { margin-left: 12px; font-weight: 400; color: var(--muted); }
+.receipt[open] { max-width: none; }
+.receipt .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+.receipt .compare pre { white-space: pre-wrap; word-break: break-word; }
+/* "Try an example": a text link next to the file picker. */
+button.link { min-height: 0; border: 0; padding: 9px 0; background: none; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
+button.link:hover:not(:disabled) { background: none; color: var(--ink); text-decoration-thickness: 2px; }
+.working .progress { font-family: var(--mono); font-weight: 400; color: var(--muted); }
+/* Back / Send stay in reach on a long document. */
+.sendbar { position: sticky; bottom: 0; z-index: 1; background: var(--paper); padding: 12px 0; margin-top: 16px; border-top: 1px solid var(--rule); }
 .paste { border: 1px dashed var(--ink); padding: 16px; margin-top: 12px; }
 .paste pre.masked { border: 1px solid var(--rule); padding: 12px; max-height: 260px; overflow: auto; }
 .followup { margin-top: 32px; }
@@ -180,6 +191,10 @@ mark.invalid { background: none; color: var(--err); font-weight: 600; text-decor
   .wrap, .status .bar, .status .caps { padding-inline: 16px; }
   .wrap { padding-top: 24px; padding-bottom: 64px; }
   .intro { margin-bottom: 32px; }
+  .status .tier, .status .cap.online { display: none; }
+  .status .caps { gap: 2px 14px; }
+  .receipt .compare { grid-template-columns: 1fr; }
+  .receipt .tally { display: block; margin-left: 0; }
   .example { grid-template-columns: 1fr; margin-top: 24px; }
   .example > div { padding: 8px 0 12px; }
   .example p { font-size: 1rem; line-height: 1.6; }

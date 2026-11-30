@@ -45,7 +45,7 @@ flowchart LR
   fallback for noisy photos). The file itself is never uploaded.
 - **What the page downloads**: the OCR engine and its language data, pdf.js, the ONNX runtime and
   the fonts are served by this site, not a CDN. The detection model file (GLiNER) is downloaded
-  from Hugging Face the first time you allow it. Google services are used for sign-in, App Check
+  from Hugging Face the first time you allow it, with a progress count, and is then kept in the browser so later visits do not download it again. Google services are used for sign-in, App Check
   and the Gemini call.
 - **Follow-up questions** reuse the same placeholder table, so `[PERSON_1]` stays the same person.
   The table lives only in the tab's memory and is gone when the tab closes.

@@ -289,10 +289,12 @@ export default function App() {
       record(id, { scenario, route: 'cloud', provider: 'copy', maskedCounts: countByType(out.mentions), inputChars: pending.body.length, latencyMs: 0 });
     } else {
       let label = activeProvider as string;
+      let c: CloudChat | undefined;
       try {
-        const c = (chat.current ??= openChat());
+        c = chat.current ??= openChat();
         label = c.model;
         const resp = await c.send(out.masked);
+        label = c.model; // the model that answered: Gemini may have moved to its fallback
         if (ep !== epoch.current) return;
         const latencyMs = performance.now() - t0;
         const id = addTurn({ route: 'cloud', provider: label, input: pending.body, sent: out.masked, kept, latencyMs, disclaimer,
@@ -300,7 +302,7 @@ export default function App() {
         record(id, { scenario, route: 'cloud', provider: c.provider, maskedCounts: countByType(out.mentions), inputChars: pending.body.length, latencyMs });
       } catch (e) {
         if (ep !== epoch.current) return;
-        addTurn({ route: 'cloud', provider: label, input: pending.body, sent: out.masked, kept, error: describeError(e) });
+        addTurn({ route: 'cloud', provider: c?.model ?? label, input: pending.body, sent: out.masked, kept, error: describeError(e) });
       }
     }
     setDraft(null);

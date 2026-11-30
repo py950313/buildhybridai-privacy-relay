@@ -29,14 +29,17 @@ Stand-In runs in the browser between the user and the cloud model.
    and addresses. The user reviews the marks (remove, merge, split or add), and only text like
    `Ask [PERSON_1] to call [PHONE_1]` goes to Gemini in the cloud (`ONLY_IN_CLOUD`).
 3. **The reply is restored on the device.** Placeholders turn back into the real details locally.
-   A placeholder the model altered is flagged, never guessed. A receipt shows exactly what was sent.
+   A placeholder the model altered is flagged, never guessed. A receipt counts what was hidden,
+   checks that none of it appears in the sent text, and shows the original beside exactly what
+   was sent.
 
 It also reads images and PDFs on the device (the file is never uploaded), keeps placeholders stable
 across follow-up questions, offers three scenarios (work email, contract review, health report),
 supports a user's own Claude or Grok key stored encrypted in the browser, and has a
 "copy and paste to any AI" mode in which the app sends nothing at all. The UI comes in seven
 languages (English, Traditional Chinese, Japanese, Korean, Spanish, French, German) and translation
-tasks can target thirteen.
+tasks can target thirteen. A "Try an example" button fills in a made-up email so the whole flow
+can be tried in one click.
 
 ## How we built it
 
@@ -54,9 +57,12 @@ tasks can target thirteen.
   Nano; their results are merged and every original string is located by exact search.
 - Image and PDF text: Tesseract.js and pdf.js on the device, with Gemini Nano as a fallback for
   noisy photos. The OCR engine, its language data, the ONNX runtime and the fonts are served by
-  the site itself; only the detection model file comes from Hugging Face.
-- Vite + TypeScript, 127 unit tests, 13 Firestore rules tests (the server accepts counts only), and an end-to-end privacy test that
-  intercepts every network request and fails if a marked original appears in any of them.
+  the site itself; only the detection model file comes from Hugging Face. The app downloads that
+  file itself, shows the progress, and keeps it in the browser's Cache Storage, so the 580 MB
+  download happens once.
+- Vite + TypeScript, 129 unit tests, 13 Firestore rules tests (the server accepts counts only),
+  and an end-to-end privacy test that intercepts every network request and fails if a marked
+  original appears in any of them.
 
 ## Challenges we ran into
 
@@ -69,6 +75,14 @@ tasks can target thirteen.
 - **Detection quality differs by device.** GLiNER's fp16 model needs WebGPU; in Firefox it fails to
   start and the app falls back to int8, which is weaker on Chinese names. The confirm screen exists
   for exactly this reason: the user can always add what the detector missed.
+- **A model that returns the sentence instead of the detail.** In a live test a detector reported
+  a whole sentence as one "email", and merging it with the real email masked the sentence as a
+  single placeholder: safe, but useless. Items that contain two pattern matches, or a name-type
+  item that runs to a clause, are now dropped, and the details inside keep their own placeholders.
+- **The first minute.** The detection model is 580 MB. A task sent while it was still loading
+  used to fall back silently to pattern rules and miss the names. Now the task waits for the
+  model, the page shows the download progress, and later visits load it from the browser in a
+  few seconds.
 - **Honest evaluation.** We tuned only on a dev sample and measured on held-out data, and we state
   where our numbers are optimistic.
 

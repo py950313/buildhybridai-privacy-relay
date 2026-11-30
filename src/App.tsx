@@ -98,13 +98,16 @@ export default function App() {
   const glinerReady = gliner === 'ready';
   const tier = tierOf(glinerReady, nanoReady);
 
+  // Resolves to whether the detection model loaded. A task submitted while it is still loading
+  // waits for it instead of silently falling back to rules only.
+  const glinerInit = useRef<Promise<boolean> | null>(null);
   const startGliner = () => {
     setGlinerConsent();
     setGliner('loading');
     const layer = glinerLayer(setGlinerMsg);
-    layer.init().then(
-      () => { setGliner('ready'); setGlinerVariant(layer.variantName); },
-      () => setGliner('failed'),
+    glinerInit.current = layer.init().then(
+      () => { setGliner('ready'); setGlinerVariant(layer.variantName); return true; },
+      () => { setGliner('failed'); return false; },
     );
   };
 
@@ -209,7 +212,13 @@ export default function App() {
     setPhase('detecting');
     const ep = epoch.current;
     try {
-      const layers = detectionLayers({ glinerReady, nanoReady, zh: config.nanoZhDetection, focus: cfg.extraTypes });
+      let modelReady = glinerReady;
+      if (gliner === 'loading' && glinerInit.current) {
+        const giveUp = new Promise<boolean>((res) => setTimeout(() => res(false), 180_000));
+        modelReady = await Promise.race([glinerInit.current, giveUp]);
+        if (ep !== epoch.current) return;
+      }
+      const layers = detectionLayers({ glinerReady: modelReady, nanoReady, zh: config.nanoZhDetection, focus: cfg.extraTypes });
       const r = await detect(p.body, { layers, chunkTokens: config.detectChunkTokens, overlapTokens: config.detectOverlapTokens });
       if (ep !== epoch.current) return;
       setDraft(draftFrom(r));

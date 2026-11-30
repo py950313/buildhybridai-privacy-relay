@@ -5,7 +5,7 @@ import { buildEntities } from './entities';
 import { locate } from './locate';
 import { mergeSpans } from './merge';
 import { detectRegex } from './regex';
-import type { DetectionLayer, DetectionResult, Span, Unlocated } from './types';
+import type { DetectionLayer, DetectionResult, EntityType, RawItem, Span, Unlocated } from './types';
 
 export type DetectOptions = {
   layers?: DetectionLayer[];
@@ -15,9 +15,24 @@ export type DetectOptions = {
   manual?: Span[];
 };
 
+// Short identifiers: a model answer of this type that runs to a whole clause is not a detail.
+const SHORT_TYPES = new Set<EntityType>(['PERSON', 'EMAIL', 'PHONE', 'ID_NUMBER', 'CARD', 'ACCOUNT', 'DATE_OF_BIRTH']);
+
+/**
+ * A model sometimes returns the whole sentence instead of the detail inside it. Merging would
+ * then mask the sentence as one placeholder and leave the cloud nothing to work on. Such an
+ * item is dropped; the details inside it are still caught by the regex layer and by the other
+ * items the models return.
+ */
+function isSentence(item: RawItem, regexHitsInside: number): boolean {
+  if (regexHitsInside >= 2) return true;
+  return SHORT_TYPES.has(item.type) && item.text.trim().split(/\s+/).length > 6;
+}
+
 export async function detect(text: string, opts: DetectOptions = {}): Promise<DetectionResult> {
   const { layers = [], chunkTokens = 1500, overlapTokens = 200, manual = [] } = opts;
-  const spans: Span[] = [...detectRegex(text), ...manual];
+  const found = detectRegex(text);
+  const spans: Span[] = [...found, ...manual];
   const unlocated: Unlocated[] = [];
   const warnings: string[] = [];
   const chunks = layers.length ? chunkText(text, chunkTokens, overlapTokens) : [];
@@ -41,6 +56,7 @@ export async function detect(text: string, opts: DetectOptions = {}): Promise<De
         for (const [s, e] of hits) {
           const start = chunk.start + s;
           const end = chunk.start + e;
+          if (isSentence(item, found.filter((r) => r.start >= start && r.end <= end).length)) continue;
           spans.push({ start, end, text: text.slice(start, end), type: item.type, source: layer.source, reason: item.reason });
         }
       }

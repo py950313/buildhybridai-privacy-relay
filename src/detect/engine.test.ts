@@ -113,3 +113,31 @@ describe('manual merge and split', () => {
     expect(split.entities.find((e) => e.id === annie)!.variants).toEqual(['Annie']);
   });
 });
+
+// Protects: when a model returns a whole sentence as one item, the sentence is not masked as a
+// single placeholder; the details inside it keep their own placeholders.
+// Fails when: the sentence-long item is merged with the email inside it (one EMAIL entity
+// covering the sentence), or the real name next to it is lost.
+// Does not show: how often the real models do this, or that every over-long answer is caught
+// (a long ORG or MEDICAL phrase without two regex hits inside is kept).
+describe('model items that are whole sentences', () => {
+  const text = 'Rewrite this: Sarah Lin (sarah.lin@northwind-demo.com, 0912-345-678) must send the report to Tom Wu by Friday.';
+  const sentence = 'Sarah Lin (sarah.lin@northwind-demo.com, 0912-345-678) must send the report to Tom Wu by Friday.';
+  it('drops an item that contains two regex hits and keeps the details', async () => {
+    const r = await detect(text, { layers: [fake('nano', () => [
+      { text: sentence, type: 'EMAIL' }, { text: 'Sarah Lin', type: 'PERSON' }, { text: 'Tom Wu', type: 'PERSON' },
+    ])] });
+    expect(r.mentions.map((m) => [m.text, m.type])).toEqual([
+      ['Sarah Lin', 'PERSON'], ['sarah.lin@northwind-demo.com', 'EMAIL'], ['0912-345-678', 'PHONE'], ['Tom Wu', 'PERSON'],
+    ]);
+  });
+  it('drops a name-typed item that runs to a clause, keeps a long address', async () => {
+    const t = 'Please ask Mary Jones to call the office before noon today. Ship to 12 Lane 3, Section 4, Roosevelt Road, Taipei City 106.';
+    const r = await detect(t, { layers: [fake('gliner', () => [
+      { text: 'Please ask Mary Jones to call the office before noon today', type: 'PERSON' },
+      { text: 'Mary Jones', type: 'PERSON' },
+      { text: '12 Lane 3, Section 4, Roosevelt Road, Taipei City 106', type: 'ADDRESS' },
+    ])] });
+    expect(r.mentions.map((m) => m.text)).toEqual(['Mary Jones', '12 Lane 3, Section 4, Roosevelt Road, Taipei City 106']);
+  });
+});

@@ -13,7 +13,7 @@ h1 { font-size: clamp(2rem, 1.1rem + 3.6vw, 3.6rem); line-height: 1.04; letter-s
 :lang(zh-Hant) h1, :lang(ja) h1, :lang(ko) h1 { line-height: 1.2; letter-spacing: 0; max-width: 14em; }
 :lang(ko) h1 { word-break: keep-all; }
 h2 { font-size: 1.6rem; line-height: 1.15; letter-spacing: -.01em; font-weight: 650; margin: 0 0 8px; text-wrap: balance; }
-h2:focus { outline: none; }
+h2:focus { outline: none; box-shadow: none; }
 h3 { font-size: 1.05rem; margin: 0 0 4px; }
 p { margin: 8px 0; }
 .lead { font-size: 1.1rem; max-width: 56ch; margin: 0; text-wrap: pretty; }

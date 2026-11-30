@@ -152,7 +152,10 @@ export default function App() {
       if (!key) throw new ProviderError('Your keys are locked. Unlock them and try again.');
       return xaiChat(key, models.xai);
     }
-    return geminiChat(cfg.model === 'complex' ? config.cloudModelComplex : config.cloudModelDefault);
+    // The larger model is sometimes overloaded; the default one then answers instead.
+    return cfg.model === 'complex'
+      ? geminiChat(config.cloudModelComplex, config.cloudModelDefault)
+      : geminiChat(config.cloudModelDefault);
   }
 
   const body = task === 'custom' ? joinCustom(instruction, content) : content;

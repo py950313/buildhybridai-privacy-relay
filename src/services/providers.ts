@@ -8,7 +8,9 @@
 // OpenAI is not offered for direct calls: its API blocks browser requests (CORS), see docs/.
 import type Anthropic from '@anthropic-ai/sdk';
 import { CLOUD_SYSTEM } from '../relay/prompts';
+import type { Content } from 'firebase/ai';
 import { sendCloud, startCloudChat } from './ai';
+import { fallbackChat } from './fallback';
 
 export type ProviderId = 'gemini' | 'anthropic' | 'xai' | 'copy';
 export const DIRECT_PROVIDERS: readonly ProviderId[] = ['gemini', 'anthropic', 'xai'];
@@ -17,6 +19,7 @@ export const DEFAULT_MODELS = { anthropic: 'claude-opus-5-5', xai: 'grok-4.7' } 
 
 export interface CloudChat {
   readonly provider: ProviderId;
+  /** The model that answered last; for Gemini this changes if the first one was overloaded. */
   readonly model: string;
   /** Sends masked text, returns the reply. Keeps the conversation for follow-ups. */
   send(masked: string): Promise<string>;
@@ -24,9 +27,19 @@ export interface CloudChat {
 
 export class ProviderError extends Error {}
 
-export function geminiChat(model: string): CloudChat {
-  const chat = startCloudChat(model);
-  return { provider: 'gemini', model, send: (masked) => sendCloud(chat, masked) };
+/** `fallbackModel` takes over, once, when `model` is overloaded or does not answer. */
+export function geminiChat(model: string, fallbackModel?: string): CloudChat {
+  const chat = fallbackChat<Content>(model, fallbackModel, (m, history, timeoutMs) => {
+    const session = startCloudChat(m, history, timeoutMs);
+    return { send: (masked) => sendCloud(session, masked), history: () => session.getHistory() };
+  });
+  return {
+    provider: 'gemini',
+    get model() {
+      return chat.model;
+    },
+    send: (masked) => chat.send(masked),
+  };
 }
 
 export function anthropicChat(apiKey: string, model: string = DEFAULT_MODELS.anthropic): CloudChat {

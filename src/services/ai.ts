@@ -1,12 +1,12 @@
 // Firebase AI Logic hybrid inference: Gemini Nano on the device (ONLY_ON_DEVICE) for tasks the
 // router keeps local, Gemini in the cloud (ONLY_IN_CLOUD) for masked text only.
-import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, type ChatSession } from 'firebase/ai';
+import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, type ChatSession, type Content } from 'firebase/ai';
 import { app } from '../config/firebase';
 import { CLOUD_SYSTEM } from '../relay/prompts';
 import type { OutLang, Task } from '../relay/router';
+import { CLOUD_TIMEOUT_MS } from './fallback';
 
 const ai = getAI(app, { backend: new GoogleAIBackend() });
-const CLOUD_TIMEOUT_MS = 60_000;
 
 const deviceModel = (inLang: string, outLang: string) =>
   getGenerativeModel(ai, {
@@ -29,12 +29,12 @@ export async function runLocal(prompt: string, inLang: string, outLang: OutLang)
   return res.response.text();
 }
 
-export function startCloudChat(model: string): ChatSession {
+export function startCloudChat(model: string, history: Content[] = [], timeoutMs = CLOUD_TIMEOUT_MS): ChatSession {
   return getGenerativeModel(
     ai,
     { mode: InferenceMode.ONLY_IN_CLOUD, inCloudParams: { model, systemInstruction: CLOUD_SYSTEM } },
-    { timeout: CLOUD_TIMEOUT_MS },
-  ).startChat();
+    { timeout: timeoutMs },
+  ).startChat({ history });
 }
 
 export async function sendCloud(chat: ChatSession, maskedPrompt: string): Promise<string> {

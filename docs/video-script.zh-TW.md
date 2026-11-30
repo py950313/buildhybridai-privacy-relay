@@ -1,125 +1,110 @@
-# 示範影片腳本（中文版，錄畫面用）
+# 示範影片腳本（中文版，成品對照）
 
-英文版 `video-script.md` 是正本。這份是給錄畫面的人看的操作說明，旁白附中文意思方便對照；
-影片裡的旁白用英文（介面也是英文）。目標 2 分 50 秒，上限 3 分鐘。
+英文版 `video-script.md` 是正本，裡面的旁白就是影片裡的逐字稿。這份說明每一段的畫面，
+旁白附中文意思方便對照。成品長度 2 分 37 秒，上限 3 分鐘。
 
-## 錄之前
+## 製作方式
 
-- 用 Chrome，不要用 Brave（Brave 沒有 Gemini Nano，錄不到「在本機回答」那段）。
-- 視窗 1920x1080，縮放 125%，介面語言選 English。
-- 開正式站後按 `Ctrl+F5`，等狀態列出現 "On-device AI: ready" 和 "Detection model: ready"。
-  第一次要下載 580 MB，會顯示進度；之後幾秒就好。
-- 隱藏書籤列（`Ctrl+Shift+B`），關掉其他分頁和通知。畫面上不能有真名、帳號、頭像。
-- 所有文字都是假資料，從下面的區塊複製貼上，不要打真實姓名。
-- 每一段錄成一個獨立的檔案，錄壞只重錄那段。
-- 之後要配旁白：每個重點畫面停 2 到 3 秒再做下一步，動作慢一點。畫面太長可以剪，太短補不回來。
-- 段與段之間點左上角的 Stand-In 標誌回到起始畫面。
+- 用 Chrome，不用 Brave（Brave 沒有 Gemini Nano，錄不到「在本機回答」那段）。縮放 125%，
+  介面語言 English。
+- 錄之前開正式站按 `Ctrl+F5`，等狀態列出現 "On-device AI: ready" 和 "Detection model: ready"。
+- 開發者工具拉成獨立視窗藏在頁面後面，只有需要它的兩個鏡頭才出現。
+- 所有文字都是假資料。
+- 旁白是文字轉語音（Kokoro，聲音 af_heart），一句一句合成，字幕燒在畫面上。旁白等畫面：
+  素材接近原速播放，句子之間的停頓配合畫面上的操作。
+- 段落之間是米白底的短標題卡，前後交叉淡化。
 
 ---
 
-## 第 1 段（0:00 - 0:20）問題
+## 第 1 段：問題
 
-**畫面：** 任何一個聊天 AI 的輸入框，貼上第 2 段那封假的工作信，游標停在送出鍵上，不要送出。
-停 5 秒。畫面上不能露出登入的帳號名稱。
-信的上方先打一句指令，看起來才像真的在用：
-`Can you rewrite this email so it sounds more professional? I need to send it to my manager.`
-不想錄這段的話可以跳過，改用文字卡。
+**畫面：** 聊天 AI 的輸入框裡貼了一封工作信，游標移向送出鍵。信裡的個資一組一組被標黃，
+標示「5 private details in one short email」。
 
-**旁白意思：** 大家每天把工作信、合約、健檢報告貼進 AI 聊天機器人。裡面有姓名、電話、證號、
-帳號。一按送出，這些就在別人的伺服器上了。很多人因此乾脆不用 AI 做這些事。
+**旁白意思：** 你大概也把工作信貼進 AI 聊天機器人過，想快點拿到回覆。但看看裡面有什麼：
+姓名、電話、電子郵件。一按送出，這些就在別人的伺服器上。所以很多人乾脆不用 AI 做這類工作。
 
-## 第 2 段（0:20 - 0:45）先在本機：裝置自己回答
+## 第 2 段：先在本機
 
-**畫面：**
-1. 開 Stand-In，滑鼠指一下狀態列的 "Full: on-device AI + private detection"。
-2. 按 `F12` 開開發者工具，選 Network，停靠在下方，在篩選框輸入 `firebasevertexai`。
-3. 任務選 "Rewrite"，貼上下面的短信，確認標籤顯示 "On this device"。
-4. 按執行。答案出現，下方篩選後的清單保持空白。停 3 秒。
+**畫面：** Stand-In 的狀態列。一鏡到底：任務選 Rewrite、貼上短信、徽章顯示 "On this device"、
+按執行。接著是答案。再來是開發者工具的 Network 面板，篩選框打了 `firebasevertexai`，
+篩選後的清單是空的，標示「0 requests to the cloud model」。
+（不篩選的話會看到一筆 Firestore 寫入，那是只含次數的統計。不能在沒篩選的情況下說面板是空的。）
 
-注意：不篩選的話會看到一筆很小的 Firestore 寫入，那是統計紀錄（只有數量，沒有文字）。
-所以不能說「網路面板是空的」，要用篩選來呈現「沒有送到雲端模型」。
+**旁白意思：** 所以 Stand-In 先從你自己的電腦開始。改寫、摘要、翻譯這類小工作留在本機，
+用 Chrome 裡的 Gemini Nano 透過 Firebase AI Logic 執行。沒有任何請求送到雲端模型，
+所以這封信沒有離開這台筆電。
 
-```
-hi Karen, sorry for late reply. Tom Becker from Acme Logistics still didnt send the Q3 invoice, can u ping him at tom.becker@acme-logistics-demo.com or his cell +1 415 555 2671? we need it before friday. thx
-```
+## 第 3 段：需要雲端時
 
-**旁白意思：** Stand-In 先用本機。短的改寫、摘要、翻譯由 Chrome 裡的 Gemini Nano 透過
-Firebase AI Logic 處理。沒有任何請求送到雲端模型，文字沒有離開這台筆電。
+**畫面：** 情境 "Work email or document"、任務 "Analyze / explain"，貼上合約，徽章是
+"Masked, then cloud"，按 "Find private details"。標記畫面上游標停在帳號（提示 "regex · iban"）、
+再停在金額（提示 "nano: FINANCIAL"），然後是狀態列的 "Detection model: ready"。
+點金額把它保留原文（標示「your call: the fee stays readable」）。按 "Send masked text (7 hidden)"。
+答案出現，還原的個資標黃。收據那行「7 hidden · 0 of them in the sent text」，展開收據，
+最後停在 "Sent (exactly this)" 那一欄。
 
-**如果 Chrome 狀態列不是 "On-device AI: ready"：** 這段錄不出來，先跳過並告知，腳本要改。
+沒有用 "Contract" 情境：錄影當晚它的模型（gemini-3.5-flash）過載。這條路走
+gemini-3.5-flash-lite，答案上方的標示也是這個。
 
-## 第 3 段（0:45 - 1:35）需要雲端時：遮罩、檢查、送出、還原
+提示不會出現 PII 模型的名字：同一處被多個偵測器找到時，只顯示排名最高的
+（規則、Gemini Nano、PII 模型）。三個都有在跑。
 
-**畫面：**
-1. 點標誌回起始畫面。情境選 "Contract"，貼上下面的合約。
-2. 按 "Find private details"。出現標記畫面：姓名、IBAN、信箱、電話是黃色螢光筆，
-   各帶一個黑色代號條。停 3 秒。
-3. 點其中一個標記，它變成虛線底線（保留原文不遮）；再點一次恢復遮罩。
-4. 快速打開 "Same as..." 合併選單再關掉。
-5. 按 "Send masked text"（按鈕列固定在畫面底部）。
-6. 答案出現，還原的細節是黃色螢光筆。停 3 秒。
-7. 滑鼠指收據那一行："N hidden · 0 of them in the sent text"。
-8. 點開收據：左邊原文，右邊 "Sent (exactly this)"，右邊只有代號。停 4 秒。
+**旁白意思：** 審合約需要比較大的模型，所以這次會送到雲端的 Gemini，但先遮罩。
+三個偵測器在這台裝置上先過一遍：規則抓到帳號；Gemini Nano 讀語意，標出金額；
+還有一個小型 PII 模型同時在跑。每個標記你都看得到，也都能改。然後只送出遮罩後的版本。
+答案回來時滿是代號，Stand-In 在你的裝置上把真名換回去。你還會拿到一張收據：
+遮了什麼、確認這些都不在送出的文字裡、以及實際送出了什麼。
 
-```
-This Service Agreement is entered into on 3 March 2027 between Northwind Demo Ltd ("Client") and Priya Raman ("Consultant"). The Client will pay a fixed fee of $48,000 by bank transfer to IBAN GB82 WEST 1234 5698 7654 32 within 45 days. The Consultant is liable for all direct and indirect losses without limit. For 24 months after termination the Consultant will not work for any logistics company worldwide. Notices: legal@northwind-demo.com, priya.raman@consult-demo.io, +44 20 7946 0958. Signed: Mark Ellis, Director.
-```
+## 第 4 段：自己驗證
 
-**旁白意思：** 審合約需要更大的模型，所以送到雲端的 Gemini，但不是原樣送。裝置上跑三個
-偵測器：格式規則、小型個資模型、理解語意的 Gemini Nano。每個標記你都看得到、改得了。只送出
-遮罩後的版本。答案帶著代號回來，在你的裝置上換回真實名稱。收據會數出藏了幾個、確認送出的
-文字裡一個都沒有，並顯示實際送出的內容。
+**畫面：** 開發者工具 Network，選送往 firebasevertexai.googleapis.com 的請求，Payload 分頁。
+搜尋窗格一鏡到底：打 "Priya" 按 Enter，顯示 "No matches found"；改打 "[PERSON_1]" 按 Enter，
+找到一行。最後一句時疊上一塊面板，列出 `tests/e2e/privacy.mjs` 的十四項檢查（名稱有縮短），
+最後出現 "14 of 14 passed"。面板是圖卡，不是終端機錄影。
 
-## 第 4 段（1:35 - 1:55）證據
+**旁白意思：** 你可以自己驗證。這是實際送出的請求。搜尋她的名字，找不到。改搜代號，
+在這裡。自動化測試會讀頁面送出的每一個請求，共十四項檢查，只要有一處標記的內容漏出去就算失敗。
 
-**畫面：** 接著第 3 段，不要重新整理。
-1. Network 面板的篩選框維持 `firebasevertexai`，點那筆請求，選 Payload 分頁。
-2. 在 Payload 裡按 `Ctrl+F` 搜尋 `Priya`：沒有結果。停 2 秒。
-3. 搜尋 `[PERSON_1]`：有結果。停 2 秒。
+## 第 5 段：任何語言、任何聊天機器人
 
-**旁白意思：** 不用相信我們說的。這是實際送出的請求，裡面沒有那個名字，只有代號。我們的
-自動測試會讀頁面發出的每一個請求，共十四項檢查，只要有一個被標記的細節漏出去就失敗。
+**畫面：** 打開語言選單（七種語言），選繁體中文，整頁換成中文。「加入圖片或 PDF（在本機讀取）」
+連結。供應商選單選「複製貼上到任何 AI」。複製畫面：遮罩後的文字與複製按鈕。
+中文介面的地方加了英文標示。
 
-## 第 5 段（1:55 - 2:20）任何裝置、任何檔案
+沒有出現手機：iPhone 上的偵測沒有在實機測過，所以影片不做這個宣稱。
 
-**畫面（桌機部分，一定要錄）：**
-1. 語言選單切到中文（選單裡有七種語言），停 2 秒。
-2. 選 "Copy and paste to any AI"（複製貼上到任何 AI），展示複製遮罩後文字的畫面。
+**旁白意思：** 介面有七種語言，選一個，整頁就換過去。照片和 PDF 也在裝置上讀取，
+檔案不會上傳。想用別的聊天機器人？複製遮罩後的文字，貼到哪裡都行，再把回覆貼回來。
 
-**畫面（iPhone 部分，有實測才錄）：** iPhone Safari 開同一個網址，拍一張假的健檢報告，
-文字在手機上讀出並標記，"Health report" 情境顯示非醫療建議的提醒。
-沒有實機測過就不要錄，也不要在旁白裡說手機能偵測。
+## 第 6 段：實測
 
-**旁白意思：** 不只 Chrome 能用。iPhone 上還沒有本機 AI，所以文字一律先遮罩，但偵測仍在
-手機上進行。照片和 PDF 也在裝置上讀取，檔案不會上傳。想用別的聊天機器人？把遮罩後的文字
-複製過去，再把回覆貼回來。
-
-## 第 6 段（2:20 - 2:45）實測數字
-
-**畫面：** GitHub 上 README 的評測表格，停 8 秒，滑鼠依序指三列。
+**畫面：** README 的評估表，一列一列出現。
 
 | | Stand-In | Microsoft Presidio |
 |---|---|---|
-| 英文 299 份文件（NVIDIA Nemotron-PII） | 92.4% F1 | 83.8% |
+| 英文，299 份文件（NVIDIA Nemotron-PII） | 92.4% F1 | 83.8% |
 | 繁體中文 | 89.7% F1 | 72.4% |
-| 電話、信箱、證號、卡號、帳號的找出率 | 96.7% / 100% | 86.9% / 64.3% |
+| 電話、電郵、證號、卡號、帳號的找到比例 | 96.7% / 100% | 86.9% / 64.3% |
 
-**旁白意思：** 我們用沒看過的資料和 Microsoft Presidio 比較，它是廣泛使用的開源個資偵測
-工具。Stand-In 找到更多個資，英文如此，中文差距更大。完整方法和限制都在儲存庫裡。
+**旁白意思：** 我們拿它和 Microsoft Presidio（廣泛使用的開源偵測器）在保留資料上比較。
+Stand-In 找到的個資比較多，英文如此，中文差距更大。完整方法和限制都在 repo 裡。
 
-不要宣稱精確率比較高：中文的精確率（82.6%）低於 Presidio（90.4%）。
+## 第 7 段：結尾
 
-## 第 7 段（2:45 - 2:55）結尾
+**畫面：** 標誌、名稱、標語、網址、GitHub 連結。
 
-**畫面：** Stand-In 起始畫面（標誌和名稱），停 5 秒。網址和 GitHub 連結可以後製加字。
-
-**旁白意思：** Stand-In。使用雲端 AI，但不交出私人細節。以 Firebase AI Logic、Gemini Nano
-和 Gemini 建成。
+**旁白意思：** 這就是 Stand-In：用雲端 AI，不必交出個資。連結在這裡，自己試試。
+以 Firebase AI Logic、Gemini Nano 和 Gemini 打造。
 
 ---
 
-## 錄完檢查
+## 上傳前檢查
 
-- 每段一個檔，檔名帶段號（例如 `02_local.mp4`）。
-- 畫面上沒有真實個資（Chrome 個人檔案名稱、書籤、通知、其他分頁）。
-- 畫面和這份腳本不一致時，以畫面為準，並記下哪裡不同，旁白要跟著改。
+- [x] 總長在 3 分鐘內（2 分 37 秒）。
+- [ ] YouTube 設成公開。
+- [x] 畫面上沒有真實個資（每個鏡頭都裁掉瀏覽器頂端）。
+- [x] 畫面上的數字與 `eval/report.md` 一致。沒有宣稱精確率較高：中文資料上我們的精確率
+      （82.6%）低於 Presidio（90.4%）。
+- [x] 沒有 iPhone 的宣稱。
+- [x] 產品名稱全部是 Stand-In，網址不變。

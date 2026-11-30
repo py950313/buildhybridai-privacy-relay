@@ -121,7 +121,7 @@ yourself, the link is right here. Built with Firebase AI Logic, Gemini Nano, and
 
 Checklist before upload
 - [x] Under 3:00 total (2:37).
-- [ ] YouTube visibility Public.
+- [x] YouTube visibility Public.
 - [x] No real personal data on screen (the browser chrome is cropped out of every shot).
 - [x] Numbers on screen match `eval/report.md`. No claim of higher precision: on the Chinese
       texts our precision (82.6%) is below Presidio's (90.4%).

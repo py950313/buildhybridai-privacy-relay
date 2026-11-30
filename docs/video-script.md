@@ -25,16 +25,18 @@ else's server. Many people simply don't use AI for this work at all.
 ## 0:20 - 0:45 Local first: the device answers, nothing is sent
 
 **Screen:** Stand-In. Point at the status bar: "Full: on-device AI + private detection".
-Task "Rewrite", paste the short email, the badge shows "On this device". Press run. DevTools
-Network panel docked at the bottom stays empty while the answer appears.
+Task "Rewrite", paste the short email, the badge shows "On this device". DevTools Network panel
+docked at the bottom, with `firebasevertexai` typed in its filter box. Press run. The filtered
+list stays empty while the answer appears. (Unfiltered, one small Firestore write appears: the
+statistics record, counts only. Do not say the panel is empty without the filter.)
 
 ```
 hi Karen, sorry for late reply. Tom Becker from Acme Logistics still didnt send the Q3 invoice, can u ping him at tom.becker@acme-logistics-demo.com or his cell +1 415 555 2671? we need it before friday. thx
 ```
 
 **Voice:** Stand-In starts local. Short rewrites, summaries and translations run on Gemini
-Nano, right in Chrome, through Firebase AI Logic. The network panel stays empty. Nothing left this
-laptop.
+Nano, right in Chrome, through Firebase AI Logic. No request goes to a cloud model. The text
+never leaves this laptop.
 
 ## 0:45 - 1:35 When the cloud is needed: mask, check, send, restore
 
